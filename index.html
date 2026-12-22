@@ -4,1508 +4,2133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>커스텀 멀티 빙고</title>
+  <title>유주와 함께하는 빙고게임</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Pretendard:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Firebase JS SDK Compat (No build step required) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Jua&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    :root {
-      --bg-grad-start: #eef2ff;
-      --bg-grad-end: #fdf2f8;
-    }
+    /* ==========================================
+       Base Reset & Instant Touch Optimization
+       ========================================== */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
+
+    /* ==========================================
+       5 Visual Themes via CSS Custom Properties
+       ========================================== */
+    :root,
+    body[data-theme="default"] {
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 48%, #fdf2f8 100%);
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --panel-border: #e0e7ff;
+      --panel-shadow: 0 12px 32px rgba(79, 70, 229, 0.09);
+      --text-main: #1e293b;
+      --text-sub: #4f46e5;
+      --text-muted: #64748b;
+      --tab-bg: #f1f5f9;
+      --tab-border: #e2e8f0;
+      --tab-text: #475569;
+      --tab-active-bg: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      --tab-active-text: #ffffff;
+      --tab-active-border: #4338ca;
+      --primary-bg: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+      --primary-text: #ffffff;
+      --secondary-bg: #eef2ff;
+      --secondary-text: #4338ca;
+      --board-bg: rgba(238, 242, 255, 0.65);
+      --board-border: #c7d2fe;
+      --cell-bg: #ffffff;
+      --cell-border: #c7d2fe;
+      --cell-text: #1e293b;
+      --cell-marked-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --cell-marked-text: #ffffff;
+      --cell-marked-border: #4f46e5;
+      --cell-bingo-bg: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+      --cell-bingo-text: #ffffff;
+      --cell-bingo-border: #be123c;
+      --chip-bg: #eef2ff;
+      --chip-text: #4338ca;
+      --header-title: #1e293b;
+      --header-sub: #4f46e5;
+    }
+
+    body[data-theme="pink"] {
+      --bg-grad: linear-gradient(135deg, #fff1f2 0%, #fce7f3 48%, #fbcfe8 100%);
+      --panel-bg: rgba(255, 248, 251, 0.94);
+      --panel-border: #f9a8d4;
+      --panel-shadow: 0 12px 32px rgba(236, 72, 153, 0.16);
+      --text-main: #500724;
+      --text-sub: #db2777;
+      --text-muted: #9d174d;
+      --tab-bg: #fce7f3;
+      --tab-border: #f9a8d4;
+      --tab-text: #9d174d;
+      --tab-active-bg: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+      --tab-active-text: #ffffff;
+      --tab-active-border: #be185d;
+      --primary-bg: linear-gradient(135deg, #ec4899 0%, #fb7185 100%);
+      --primary-text: #ffffff;
+      --secondary-bg: #fdf2f8;
+      --secondary-text: #be185d;
+      --board-bg: rgba(252, 231, 243, 0.72);
+      --board-border: #f472b6;
+      --cell-bg: #fff5f8;
+      --cell-border: #f9a8d4;
+      --cell-text: #831843;
+      --cell-marked-bg: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+      --cell-marked-text: #ffffff;
+      --cell-marked-border: #9d174d;
+      --cell-bingo-bg: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+      --cell-bingo-text: #ffffff;
+      --cell-bingo-border: #881337;
+      --chip-bg: #fce7f3;
+      --chip-text: #be185d;
+      --header-title: #831843;
+      --header-sub: #db2777;
+    }
+
+    body[data-theme="christmas"] {
+      --bg-grad: linear-gradient(160deg, #064e3b 0%, #0f3d2e 48%, #450a0a 100%);
+      --panel-bg: rgba(255, 251, 242, 0.95);
+      --panel-border: #d97706;
+      --panel-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --text-main: #1c1917;
+      --text-sub: #b91c1c;
+      --text-muted: #57534e;
+      --tab-bg: #fef3c7;
+      --tab-border: #fcd34d;
+      --tab-text: #166534;
+      --tab-active-bg: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+      --tab-active-text: #fef3c7;
+      --tab-active-border: #f59e0b;
+      --primary-bg: linear-gradient(135deg, #b91c1c 0%, #15803d 100%);
+      --primary-text: #fef3c7;
+      --secondary-bg: #fef2f2;
+      --secondary-text: #991b1b;
+      --board-bg: rgba(21, 128, 61, 0.14);
+      --board-border: #ca8a04;
+      --cell-bg: #fffdf7;
+      --cell-border: #eab308;
+      --cell-text: #14532d;
+      --cell-marked-bg: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      --cell-marked-text: #fef9c3;
+      --cell-marked-border: #ca8a04;
+      --cell-bingo-bg: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      --cell-bingo-text: #450a0a;
+      --cell-bingo-border: #b91c1c;
+      --chip-bg: #fef3c7;
+      --chip-text: #991b1b;
+      --header-title: #fef3c7;
+      --header-sub: #fde68a;
+    }
+
+    body[data-theme="beach"] {
+      --bg-grad: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 40%, #99f6e4 75%, #fde68a 100%);
+      --panel-bg: rgba(255, 253, 248, 0.93);
+      --panel-border: #2dd4bf;
+      --panel-shadow: 0 12px 32px rgba(14, 165, 233, 0.18);
+      --text-main: #0c4a6e;
+      --text-sub: #0284c7;
+      --text-muted: #0f766e;
+      --tab-bg: #e0f2fe;
+      --tab-border: #7dd3fc;
+      --tab-text: #0369a1;
+      --tab-active-bg: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+      --tab-active-text: #ffffff;
+      --tab-active-border: #0369a1;
+      --primary-bg: linear-gradient(135deg, #0ea5e9 0%, #f97316 100%);
+      --primary-text: #ffffff;
+      --secondary-bg: #f0f9ff;
+      --secondary-text: #0369a1;
+      --board-bg: rgba(254, 243, 199, 0.7);
+      --board-border: #38bdf8;
+      --cell-bg: #fffbeb;
+      --cell-border: #7dd3fc;
+      --cell-text: #0c4a6e;
+      --cell-marked-bg: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      --cell-marked-text: #ffffff;
+      --cell-marked-border: #0369a1;
+      --cell-bingo-bg: linear-gradient(135deg, #f97316 0%, #fb7185 100%);
+      --cell-bingo-text: #ffffff;
+      --cell-bingo-border: #c2410c;
+      --chip-bg: #e0f2fe;
+      --chip-text: #0369a1;
+      --header-title: #0c4a6e;
+      --header-sub: #0369a1;
+    }
+
+    body[data-theme="rainbow"] {
+      --bg-grad: linear-gradient(135deg, #fee2e2 0%, #ffedd5 20%, #fef9c3 40%, #dcfce7 60%, #dbeafe 80%, #f3e8ff 100%);
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --panel-border: #c4b5fd;
+      --panel-shadow: 0 12px 34px rgba(124, 58, 237, 0.16);
+      --text-main: #1e293b;
+      --text-sub: #7c3aed;
+      --text-muted: #6d28d9;
+      --tab-bg: #f5f3ff;
+      --tab-border: #d8b4fe;
+      --tab-text: #5b21b6;
+      --tab-active-bg: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #a855f7);
+      --tab-active-text: #ffffff;
+      --tab-active-border: #7c3aed;
+      --primary-bg: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #a855f7);
+      --primary-text: #ffffff;
+      --secondary-bg: #f5f3ff;
+      --secondary-text: #6d28d9;
+      --board-bg: linear-gradient(135deg, rgba(254,226,226,0.5), rgba(254,249,195,0.5), rgba(219,234,254,0.5));
+      --board-border: #a78bfa;
+      --cell-bg: #ffffff;
+      --cell-border: #d8b4fe;
+      --cell-text: #3b0764;
+      --cell-marked-bg: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+      --cell-marked-text: #ffffff;
+      --cell-marked-border: #6d28d9;
+      --cell-bingo-bg: linear-gradient(90deg, #f43f5e, #f59e0b, #22c55e, #3b82f6);
+      --cell-bingo-text: #ffffff;
+      --cell-bingo-border: #db2777;
+      --chip-bg: #f3e8ff;
+      --chip-text: #6d28d9;
+      --header-title: #4c1d95;
+      --header-sub: #7c3aed;
+    }
+
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      background: linear-gradient(135deg, var(--bg-grad-start) 0%, #e0e7ff 48%, var(--bg-grad-end) 100%);
-      min-height: 100dvh;
-      margin: 0;
-      color: #1e293b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.3s ease, color 0.2s ease;
     }
+
+    button, .bingo-cell, .pool-item, .theme-tab, .setup-theme-tab, .size-btn, .line-btn, .theme-option-card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: default;
+    }
+
     .font-game {
-      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-family: 'Jua', 'Inter', sans-serif;
+    }
+
+    /* Theme-aware UI surfaces */
+    .app-header-title {
+      color: var(--header-title);
+    }
+    .app-header-sub {
+      color: var(--header-sub);
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 12px 32px -8px rgba(79, 70, 229, 0.14);
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--panel-border);
+      box-shadow: var(--panel-shadow);
+      color: var(--text-main);
+    }
+    .theme-logo-badge {
+      background: var(--primary-bg);
+      color: var(--primary-text);
+    }
+    .theme-primary-btn {
+      background: var(--primary-bg);
+      color: var(--primary-text);
+    }
+    .theme-chip {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+    .theme-tab-group {
+      background: var(--tab-bg);
+      border: 1.5px solid var(--tab-border);
+    }
+    .theme-tab, .setup-theme-tab {
+      background: transparent;
+      color: var(--tab-text);
+      border: 1.5px solid transparent;
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .theme-tab.is-active, .setup-theme-tab.is-active {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      border-color: var(--tab-active-border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+    .size-btn, .line-btn {
+      background: var(--cell-bg);
+      border: 2px solid var(--cell-border);
+      color: var(--cell-text);
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .size-btn.is-active, .line-btn.is-active {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      border-color: var(--tab-active-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .bingo-board-wrap {
+      background: var(--board-bg);
+      border: 2px solid var(--board-border);
+      padding: 0.5rem;
+      border-radius: 1.25rem;
     }
     .bingo-cell {
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s, border-color 0.2s;
       aspect-ratio: 1 / 1;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
     .bingo-cell:active:not(:disabled) {
-      transform: scale(0.91);
+      transform: scale(0.93);
+    }
+    .cell-default {
+      background: var(--cell-bg);
+      border-color: var(--cell-border);
+      color: var(--cell-text);
     }
     .cell-marked {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: #ffffff;
-      border-color: #4f46e5;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-      animation: popMark 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .cell-marked-opp {
-      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
-      color: #ffffff;
-      border-color: #e11d48;
-      box-shadow: 0 4px 10px rgba(244, 63, 94, 0.3);
-      animation: popMark 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: var(--cell-marked-bg) !important;
+      color: var(--cell-marked-text) !important;
+      border-color: var(--cell-marked-border) !important;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
     }
     .cell-bingo-line {
-      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%) !important;
-      border-color: #d97706 !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65) !important;
-      animation: glowPulse 1.5s ease-in-out infinite alternate;
-    }
-    .cell-last-called {
-      outline: 3px solid #facc15;
-      outline-offset: 1px;
-      z-index: 2;
+      background: var(--cell-bingo-bg) !important;
+      color: var(--cell-bingo-text) !important;
+      border-color: var(--cell-bingo-border) !important;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+      animation: pulseLine 1.4s ease-in-out infinite;
     }
     .cell-swap-selected {
-      outline: 3px solid #4f46e5;
-      outline-offset: 1px;
-      background: #e0e7ff !important;
+      background: var(--chip-bg) !important;
+      border-color: var(--tab-active-border) !important;
+      color: var(--chip-text) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+      transform: scale(1.03);
     }
-    @keyframes popMark {
-      0% { transform: scale(0.82); }
-      60% { transform: scale(1.08); }
-      100% { transform: scale(1); }
+    .pool-item-available {
+      background: var(--cell-bg);
+      border: 1.5px solid var(--cell-border);
+      color: var(--cell-text);
     }
-    @keyframes glowPulse {
-      0% { filter: brightness(1); box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
-      100% { filter: brightness(1.14); box-shadow: 0 0 22px rgba(236, 72, 153, 0.8); }
+    .pool-item-selected {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      border: 1.5px solid var(--tab-active-border);
+      transform: scale(1.06);
     }
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-view {
-      animation: slideUpFade 0.25s ease-out;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      color: white;
-      box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.45);
-      transition: transform 0.12s, filter 0.12s;
-    }
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.05);
-    }
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-    .btn-secondary {
-      background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
-      color: white;
-      box-shadow: 0 6px 18px -4px rgba(236, 72, 153, 0.4);
-      transition: transform 0.12s, filter 0.12s;
-    }
-    .btn-secondary:active:not(:disabled) {
-      transform: scale(0.97);
+    .theme-option-card.is-selected {
+      border-color: var(--tab-active-border) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
     }
     .custom-scrollbar::-webkit-scrollbar {
-      height: 5px;
-      width: 5px;
+      width: 6px;
+      height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: rgba(100, 116, 139, 0.35);
       border-radius: 999px;
+    }
+    @keyframes pulseLine {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.25s ease-out forwards;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Non-interactive overlays */
+    #theme-decor-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none !important;
+      z-index: 0;
     }
     #confetti-canvas {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 60;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none !important;
+      z-index: 50;
+    }
+    .decor-particle {
+      position: absolute;
+      user-select: none;
+      pointer-events: none !important;
+      opacity: 0.65;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(110vh) translateX(28px) rotate(360deg); opacity: 0; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.85); opacity: 0; }
+      20% { opacity: 0.7; }
+      80% { opacity: 0.7; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
     }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh]">
-  <canvas id="confetti-canvas"></canvas>
+<body data-theme="default" class="pb-12 relative">
+  <!-- Decorative Theme Layer (Strictly non-interactive) -->
+  <div id="theme-decor-layer" aria-hidden="true"></div>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+  <!-- Confetti Canvas (Strictly non-interactive) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Header -->
-  <header class="w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
-    <button id="btn-home" class="flex items-center gap-2 group focus:outline-none">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-pink-500 text-white flex items-center justify-center shadow-lg font-game text-xl group-hover:scale-105 transition">
+  <!-- Toast Container (Strictly non-interactive) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="relative z-10 w-full max-w-xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+    <button type="button" id="btn-logo-home" class="flex items-center gap-2 text-left active:scale-95 transition focus:outline-none">
+      <div class="theme-logo-badge w-10 h-10 rounded-2xl flex items-center justify-center shadow-md font-game text-xl">
         B
       </div>
-      <div class="text-left">
-        <h1 class="font-game text-xl sm:text-2xl leading-none bg-gradient-to-r from-indigo-700 to-pink-600 bg-clip-text text-transparent">
-          커스텀 멀티 빙고
-        </h1>
-        <p class="text-[11px] font-semibold text-slate-500">나만의 크기 · 실시간 대결</p>
+      <div>
+        <h1 class="app-header-title font-game text-xl sm:text-2xl leading-none tracking-wide">유주와 함께하는 빙고게임</h1>
+        <p class="app-header-sub text-[11px] font-semibold">숫자 · 동물이름 · 자음·모음 · 색깔</p>
       </div>
     </button>
-
     <div class="flex items-center gap-2">
-      <div id="online-status-pill" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/85 border border-slate-200 text-[11px] sm:text-xs font-bold text-slate-600 shadow-sm">
-        <span id="online-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="online-text">연결 확인 중</span>
-      </div>
-      <button id="btn-sound" title="효과음 켜기/끄기" class="p-2.5 rounded-xl bg-white/85 hover:bg-white border border-slate-200 shadow-sm text-slate-700 transition active:scale-95">
-        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
+      <button type="button" id="btn-sound-toggle" class="p-2.5 rounded-xl bg-white/90 border border-slate-200 text-slate-700 shadow-sm hover:bg-white active:scale-95 transition" title="소리 켜기/끄기">
+        <span id="sound-icon" class="text-base leading-none pointer-events-none">🔊</span>
+      </button>
+      <button type="button" id="btn-open-settings" class="px-3 py-2.5 rounded-xl bg-white/90 border border-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm shadow-sm hover:bg-white active:scale-95 transition flex items-center gap-1" title="설정 및 테마 변경">
+        <span class="pointer-events-none">⚙️</span><span class="pointer-events-none">설정</span>
       </button>
     </div>
   </header>
 
-  <!-- Main -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-6 flex flex-col">
+  <!-- Main Container (z-10 guarantees touch priority over decor layer) -->
+  <main class="relative z-10 w-full max-w-xl mx-auto px-3 sm:px-4 mt-2 flex flex-col gap-4">
 
-    <!-- VIEW 1: HOME / SETUP -->
-    <section id="view-home" class="animate-view flex-1 flex flex-col justify-center gap-4 py-2 max-w-2xl mx-auto w-full">
-      <div class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+    <!-- 1. HOME VIEW -->
+    <section id="view-home" class="flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="text-center pb-1">
+          <h2 class="app-header-title font-game text-2xl sm:text-3xl leading-tight">유주와 함께하는 빙고게임</h2>
+          <p class="text-xs font-bold opacity-70 mt-0.5">원하는 주제와 크기를 골라 신나게 빙고 대결해 보세요!</p>
+        </div>
         <!-- Nickname -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-          <label for="input-nickname" class="text-sm font-extrabold text-slate-700 shrink-0">내 닉네임</label>
-          <input id="input-nickname" type="text" maxlength="12" placeholder="예: 빙고마스터"
-            class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-slate-800 transition">
+        <div>
+          <label for="input-nickname" class="block text-sm font-extrabold mb-1.5">내 닉네임</label>
+          <input id="input-nickname" type="text" maxlength="10" placeholder="닉네임 입력 (예: 빙고왕)" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-indigo-500 transition">
+        </div>
+
+        <!-- Theme (Content) Selector Tabs (Home) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-extrabold">빙고 내용 선택</span>
+            <span id="label-theme-desc" class="theme-chip text-xs font-bold px-2.5 py-0.5 rounded-full">1~50 숫자 풀</span>
+          </div>
+          <div class="theme-tab-group grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl" id="theme-selector-home">
+            <button type="button" data-content="number" class="theme-tab is-active py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🔢 숫자</button>
+            <button type="button" data-content="animal" class="theme-tab py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🐾 동물이름</button>
+            <button type="button" data-content="hangul" class="theme-tab py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">ㄱㄴ 자음·모음</button>
+            <button type="button" data-content="color" class="theme-tab py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🎨 색깔</button>
+          </div>
         </div>
 
         <!-- Custom Grid Size -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-extrabold text-slate-700">빙고판 크기 커스텀</span>
-            <span id="label-size-desc" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">5×5 (1~25)</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-extrabold">빙고판 크기 커스텀</span>
+            <span id="label-size-desc" class="theme-chip text-xs font-bold px-2.5 py-0.5 rounded-full">5×5 (25칸)</span>
           </div>
           <div class="grid grid-cols-4 gap-2" id="size-selector">
-            <button data-size="3" class="size-btn py-3 rounded-2xl font-game text-lg border-2 border-slate-200 bg-white text-slate-700 transition">3×3</button>
-            <button data-size="4" class="size-btn py-3 rounded-2xl font-game text-lg border-2 border-slate-200 bg-white text-slate-700 transition">4×4</button>
-            <button data-size="5" class="size-btn py-3 rounded-2xl font-game text-lg border-2 border-indigo-600 bg-indigo-600 text-white shadow-md transition">5×5</button>
-            <button data-size="6" class="size-btn py-3 rounded-2xl font-game text-lg border-2 border-slate-200 bg-white text-slate-700 transition">6×6</button>
+            <button type="button" data-size="3" class="size-btn py-2.5 rounded-2xl font-game text-lg active:scale-95">3×3</button>
+            <button type="button" data-size="4" class="size-btn py-2.5 rounded-2xl font-game text-lg active:scale-95">4×4</button>
+            <button type="button" data-size="5" class="size-btn is-active py-2.5 rounded-2xl font-game text-lg active:scale-95">5×5</button>
+            <button type="button" data-size="6" class="size-btn py-2.5 rounded-2xl font-game text-lg active:scale-95">6×6</button>
           </div>
         </div>
 
-        <!-- Target Lines (Dynamically scaled 1..size) -->
+        <!-- Target Lines -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-extrabold text-slate-700">승리 조건 (목표 빙고 줄)</span>
-            <span id="label-lines-desc" class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full">3줄 먼저 완성</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-extrabold">승리 조건 (빙고 줄 수)</span>
+            <span id="label-lines-desc" class="theme-chip text-xs font-bold px-2.5 py-0.5 rounded-full">3줄 먼저 완성</span>
           </div>
-          <div class="flex flex-wrap gap-2" id="lines-selector"></div>
+          <div id="lines-selector" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Mode Selection -->
-        <div class="pt-1 flex flex-col gap-3">
-          <span class="text-sm font-extrabold text-slate-700">대결 모드 선택</span>
+        <!-- Action Buttons: AI / Local -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="btn-start-ai" class="theme-primary-btn py-3.5 px-4 rounded-2xl font-game text-lg shadow-lg hover:opacity-95 active:scale-95 transition">
+            🤖 AI 대결
+          </button>
+          <button type="button" id="btn-start-local" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-game text-lg shadow-lg hover:opacity-95 active:scale-95 transition">
+            👥 로컬 2P
+          </button>
+        </div>
+      </div>
 
-          <!-- Online Multiplayer -->
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 border border-indigo-100 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xl">🌐</span>
-                <div>
-                  <h2 class="font-extrabold text-indigo-950 text-sm sm:text-base leading-tight">온라인 멀티 대결</h2>
-                  <p class="text-[11px] font-semibold text-indigo-600/90">방 코드 또는 링크로 친구와 실시간 대결!</p>
-                </div>
-              </div>
-              <span id="badge-online-avail" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">확인 중</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button id="btn-create-room" class="btn-primary py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
-                <span>✨ 방 만들기</span>
-              </button>
-              <div class="flex gap-1.5">
-                <input id="input-room-code" type="text" maxlength="4" placeholder="코드"
-                  class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none font-game text-center text-base tracking-widest uppercase text-indigo-900">
-                <button id="btn-join-room" class="btn-secondary px-4 py-2.5 rounded-2xl font-extrabold text-sm shrink-0">입장</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Offline / Quick Modes -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col gap-2 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-slate-800 text-sm">🤖 AI 대결</span>
-                <select id="select-ai-diff" class="text-xs font-bold bg-slate-100 text-slate-700 rounded-lg px-2 py-1 outline-none">
-                  <option value="easy">쉬움</option>
-                  <option value="normal" selected>보통</option>
-                  <option value="hard">어려움</option>
-                </select>
-              </div>
-              <button id="btn-start-ai" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm transition active:scale-95">
-                AI 대결 시작
-              </button>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col gap-2 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-slate-800 text-sm">👥 로컬 2P (한 기기)</span>
-                <span class="text-[11px] font-bold text-slate-400">번갈아 터치</span>
-              </div>
-              <button id="btn-start-local" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition active:scale-95">
-                로컬 2P 시작
-              </button>
-            </div>
-          </div>
+      <!-- Online Multiplayer Card -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-game text-xl">🌐 온라인 멀티 대결</h2>
+          <span id="online-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">실시간 동기화</span>
+        </div>
+        <button type="button" id="btn-create-room" class="theme-primary-btn w-full py-3.5 rounded-2xl font-game text-lg shadow-lg hover:opacity-95 active:scale-95 transition">
+          방 만들기 (초대 코드 생성)
+        </button>
+        <div class="flex gap-2">
+          <input id="input-room-code" type="text" maxlength="6" placeholder="방 코드 입력 (예: A1B2)" class="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white font-extrabold uppercase tracking-widest text-center text-slate-800 focus:outline-none focus:border-pink-500 transition">
+          <button type="button" id="btn-join-room" class="px-5 py-3 rounded-2xl bg-slate-800 text-white font-game text-lg shadow-md hover:bg-slate-700 active:scale-95 transition shrink-0">
+            입장
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: BOARD SETUP / LOBBY -->
-    <section id="view-setup" class="hidden animate-view flex-1 flex flex-col gap-3 max-w-xl mx-auto w-full py-1">
+    <!-- 2. BOARD SETUP VIEW -->
+    <section id="view-setup" class="hidden flex-col gap-3">
       <!-- Room Info Bar (Online only) -->
-      <div id="setup-room-bar" class="hidden glass-card rounded-2xl p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-500">방 코드</span>
-            <span id="display-room-code" class="font-game text-xl tracking-widest text-indigo-700 bg-indigo-50 px-3 py-0.5 rounded-xl border border-indigo-200">----</span>
-            <button id="btn-copy-code" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95 transition">코드 복사</button>
-            <button id="btn-copy-link" class="px-2.5 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-bold active:scale-95 transition">링크 공유</button>
-          </div>
+      <div id="setup-room-bar" class="hidden glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold opacity-70">초대 방 코드</p>
+          <p id="display-room-code" class="font-game text-2xl tracking-widest leading-tight">----</p>
         </div>
-        <div class="flex items-center justify-between gap-2 text-xs font-bold pt-1 border-t border-slate-100">
-          <span id="lobby-p1-status" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">방장 대기</span>
-          <span class="text-slate-300 font-black">VS</span>
-          <span id="lobby-p2-status" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-400">상대 입장 대기...</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-copy-link" class="theme-chip px-3 py-2 rounded-xl font-bold text-xs active:scale-95 transition">
+            🔗 링크 복사
+          </button>
+          <button type="button" id="btn-leave-room" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 active:scale-95 transition">
+            나가기
+          </button>
         </div>
       </div>
 
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 id="setup-title" class="font-game text-xl text-slate-800">내 빙고판 배치하기</h2>
-            <p id="setup-subtitle" class="text-xs font-semibold text-slate-500">숫자를 선택해 배치하거나, 채워진 두 칸을 눌러 위치를 바꿀 수 있어요.</p>
+            <h2 id="setup-title" class="font-game text-xl">내 빙고판 배치하기</h2>
+            <p id="setup-subtitle" class="text-xs font-semibold opacity-70">빈 칸을 눌러 채우거나, 채워진 두 칸을 눌러 위치를 바꿀 수 있어요.</p>
           </div>
-          <span id="setup-rule-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0">5×5 · 3줄</span>
+          <span id="setup-rule-badge" class="theme-chip text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">5×5 · 3줄 · 숫자</span>
         </div>
 
-        <!-- Toolbar -->
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-auto-fill" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm transition active:scale-95">
-            🎲 랜덤 채우기
+        <!-- Theme (Content) Selector Tabs (Setup) -->
+        <div id="setup-theme-tabs" class="theme-tab-group grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl">
+          <button type="button" data-content="number" class="setup-theme-tab is-active py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🔢 숫자</button>
+          <button type="button" data-content="animal" class="setup-theme-tab py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🐾 동물이름</button>
+          <button type="button" data-content="hangul" class="setup-theme-tab py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">ㄱㄴ 자음·모음</button>
+          <button type="button" data-content="color" class="setup-theme-tab py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm active:scale-95">🎨 색깔</button>
+        </div>
+
+        <!-- Setup Toolbar -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-auto-fill" class="theme-primary-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 active:scale-95 transition">
+            🎲 랜덤 자동 채우기
           </button>
-          <button id="btn-clear-board" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition active:scale-95">
-            비우기
+          <button type="button" id="btn-clear-board" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border border-slate-200 hover:bg-slate-200 active:scale-95 transition">
+            🧹 전체 비우기
           </button>
         </div>
 
         <!-- Setup Grid -->
-        <div class="w-full flex justify-center">
-          <div id="setup-grid" class="grid gap-1.5 sm:gap-2 w-full max-w-[420px]"></div>
+        <div class="bingo-board-wrap">
+          <div id="setup-grid" class="grid gap-1.5 sm:gap-2 w-full"></div>
         </div>
 
-        <!-- Number Pool -->
-        <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-2.5">
+        <!-- Item Pool -->
+        <div class="bg-white/70 border border-slate-200/80 rounded-2xl p-2.5">
           <div class="flex items-center justify-between mb-1.5 px-1">
-            <span class="text-[11px] font-bold text-slate-500">숫자 풀 (눌러서 선택한 뒤 빈 칸 터치)</span>
-            <span id="setup-filled-count" class="text-[11px] font-extrabold text-indigo-600">0/25</span>
+            <span id="setup-pool-label" class="text-[11px] font-bold opacity-75">항목 풀 (50개 중 0개 선택)</span>
+            <span id="setup-filled-count" class="theme-chip px-2 py-0.5 rounded-full text-[11px] font-extrabold">0/25</span>
           </div>
-          <div id="setup-number-pool" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar"></div>
+          <div id="setup-number-pool" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto custom-scrollbar"></div>
         </div>
 
-        <!-- Actions -->
+        <!-- Ready Status (Online) -->
+        <div id="setup-online-status" class="hidden theme-chip text-center text-xs font-bold py-2 px-3 rounded-xl">
+          상대방 입장을 기다리는 중...
+        </div>
+
+        <!-- Bottom Action Buttons -->
         <div class="flex gap-2 pt-1">
-          <button id="btn-setup-back" class="px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm transition">
-            나가기
+          <button type="button" id="btn-setup-back" class="px-4 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 active:scale-95 transition">
+            이전
           </button>
-          <button id="btn-setup-ready" class="flex-1 btn-primary py-3 rounded-2xl font-extrabold text-base transition disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="button" id="btn-setup-ready" class="theme-primary-btn flex-1 py-3.5 rounded-2xl font-game text-lg shadow-lg hover:opacity-95 active:scale-95 disabled:opacity-40 transition">
             준비 완료
           </button>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: ACTIVE GAME -->
-    <section id="view-game" class="hidden animate-view flex-1 flex flex-col gap-3 py-1">
-      <!-- Top Status -->
-      <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="turn-badge" class="px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm animate-pulse">
-            내 턴!
-          </span>
-          <span id="game-rule-info" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-            5×5 · 목표 3줄
-          </span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div id="last-called-box" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs sm:text-sm">
-            <span>최근</span>
-            <span id="last-called-num" class="font-game text-base text-amber-600">-</span>
+    <!-- 3. ACTIVE GAME VIEW -->
+    <section id="view-game" class="hidden flex-col gap-3">
+      <!-- Turn & Score Bar -->
+      <div class="glass-card rounded-3xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span id="game-turn-badge" class="theme-primary-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm w-fit">
+              내 차례
+            </span>
+            <span id="game-rule-info" class="text-[11px] font-bold opacity-70 mt-1">5×5 · 목표 3줄 · 숫자</span>
           </div>
-          <button id="btn-game-exit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
-            나가기
-          </button>
+          <div class="flex items-center gap-2.5 text-center">
+            <div class="theme-chip px-3 py-1.5 rounded-2xl min-w-[68px]">
+              <p id="score-my-name" class="text-[10px] font-bold opacity-80 truncate max-w-[64px]">나</p>
+              <p id="score-my-lines" class="font-game text-xl leading-none">0줄</p>
+            </div>
+            <span class="font-game opacity-50 text-sm">VS</span>
+            <div class="bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-2xl min-w-[68px] text-rose-700">
+              <p id="score-opp-name" class="text-[10px] font-bold opacity-80 truncate max-w-[64px]">상대</p>
+              <p id="score-opp-lines" class="font-game text-xl leading-none">0줄</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Called History Strip -->
+        <div class="flex items-center gap-2 bg-white/75 border border-slate-200 rounded-2xl px-2.5 py-1.5">
+          <span class="text-[10px] font-extrabold opacity-70 shrink-0">호출 기록</span>
+          <div id="called-history" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar w-full py-0.5">
+            <span class="text-xs opacity-50 font-semibold">아직 없음</span>
+          </div>
         </div>
       </div>
 
-      <!-- Boards -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start flex-1">
-        <!-- My Board -->
-        <div class="md:col-span-7 glass-card rounded-3xl p-3.5 sm:p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-3 h-3 rounded-full bg-indigo-500"></div>
-              <h3 id="my-board-name" class="font-extrabold text-slate-800 text-sm sm:text-base">나</h3>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-20 sm:w-28 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="my-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <span id="my-bingo-count" class="font-game text-lg text-indigo-600 leading-none">0 / 3 빙고</span>
-            </div>
-          </div>
-          <div class="w-full flex justify-center">
-            <div id="my-game-grid" class="grid gap-1.5 sm:gap-2 w-full max-w-[440px]"></div>
-          </div>
+      <!-- My Bingo Board -->
+      <div class="glass-card rounded-3xl p-3.5 sm:p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 id="my-board-title" class="font-game text-lg">내 빙고판</h3>
+          <span id="my-turn-hint" class="theme-chip px-2.5 py-0.5 rounded-full text-xs font-bold">원하는 칸을 눌러주세요</span>
         </div>
-
-        <!-- Opponent Board (Masked during gameplay) -->
-        <div class="md:col-span-5 glass-card rounded-3xl p-3.5 sm:p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-3 h-3 rounded-full bg-rose-500"></div>
-              <h3 id="opp-board-name" class="font-extrabold text-slate-800 text-sm sm:text-base">상대방</h3>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-16 sm:w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="opp-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <span id="opp-bingo-count" class="font-game text-lg text-rose-500 leading-none">0 / 3 빙고</span>
-            </div>
-          </div>
-          <div class="w-full flex justify-center">
-            <div id="opp-game-grid" class="grid gap-1 sm:gap-1.5 w-full max-w-[300px]"></div>
-          </div>
-          <p id="opp-mask-hint" class="text-center text-[11px] font-bold text-slate-400">
-            🔒 게임 종료 시 상대방의 숫자가 공개됩니다.
-          </p>
+        <div class="bingo-board-wrap">
+          <div id="my-game-grid" class="grid gap-1.5 sm:gap-2 w-full"></div>
         </div>
       </div>
 
-      <!-- Call History -->
-      <div class="glass-card rounded-2xl p-2.5 sm:p-3 flex items-center gap-2 overflow-hidden">
-        <span class="text-xs font-extrabold text-slate-500 shrink-0 pl-1">호출 기록</span>
-        <div id="call-history-list" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 flex-1">
-          <span class="text-xs font-semibold text-slate-400">아직 호출된 숫자가 없습니다.</span>
+      <!-- Opponent Bingo Board -->
+      <div class="glass-card rounded-3xl p-3.5 sm:p-4 flex flex-col gap-2 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <h3 id="opp-board-title" class="font-game text-base">상대방 빙고판</h3>
+          <span id="opp-board-status" class="text-[11px] font-bold opacity-70">게임 종료 시 공개</span>
         </div>
+        <div class="relative w-full max-w-[280px] mx-auto">
+          <div class="bingo-board-wrap">
+            <div id="opp-game-grid" class="grid gap-1 w-full"></div>
+          </div>
+          <div id="opp-cover" class="absolute inset-0 rounded-2xl bg-slate-900/80 backdrop-blur-md flex flex-col items-center justify-center text-white p-4 text-center z-10">
+            <span class="text-2xl mb-1">🔒</span>
+            <p class="font-game text-base">상대방 빙고판 비공개</p>
+            <p class="text-[11px] text-slate-300 font-semibold mt-0.5">게임이 끝나면 자동으로 공개됩니다</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Controls -->
+      <div class="flex gap-2">
+        <button type="button" id="btn-game-home" class="flex-1 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-sm hover:bg-slate-50 active:scale-95 transition">
+          홈으로 나가기
+        </button>
+        <button type="button" id="btn-rematch" class="hidden theme-primary-btn flex-1 py-3 rounded-2xl font-game text-base shadow-md hover:opacity-95 active:scale-95 transition">
+          🔄 다시 하기
+        </button>
       </div>
     </section>
   </main>
 
+  <!-- Pass-and-play Cover Modal (Local 2P) -->
+  <div id="modal-local-pass" class="hidden pointer-events-none fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl flex flex-col gap-3 pointer-events-auto">
+      <div class="text-4xl">📱</div>
+      <h2 id="local-pass-title" class="font-game text-2xl">기기 전달</h2>
+      <p id="local-pass-desc" class="text-sm font-semibold opacity-80">상대방이 보지 않도록 기기를 넘겨주세요.</p>
+      <button type="button" id="btn-local-pass-ok" class="theme-primary-btn w-full py-3.5 rounded-2xl font-game text-lg shadow-lg active:scale-95 transition mt-2">
+        확인 (시작하기)
+      </button>
+    </div>
+  </div>
+
   <!-- Result Modal -->
-  <div id="modal-result" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border border-white animate-view flex flex-col gap-4">
-      <div id="result-emoji" class="text-6xl leading-none">🏆</div>
-      <div>
-        <h2 id="result-title" class="font-game text-3xl text-slate-800">승리!</h2>
-        <p id="result-subtitle" class="text-sm font-bold text-slate-500 mt-1">목표 빙고 줄을 먼저 완성했습니다!</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-        <div>
-          <p id="res-my-name" class="text-xs font-bold text-slate-500">나</p>
-          <p id="res-my-score" class="font-game text-2xl text-indigo-600">3줄</p>
-        </div>
-        <div>
-          <p id="res-opp-name" class="text-xs font-bold text-slate-500">상대</p>
-          <p id="res-opp-score" class="font-game text-2xl text-rose-500">1줄</p>
-        </div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <button id="btn-rematch" class="btn-primary py-3 rounded-2xl font-extrabold text-base w-full">
-          🔄 다시 하기
+  <div id="modal-result" class="hidden pointer-events-none fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl flex flex-col gap-3 pointer-events-auto">
+      <div id="result-emoji" class="text-5xl">🎉</div>
+      <h2 id="result-title" class="font-game text-3xl">승리!</h2>
+      <p id="result-desc" class="text-sm font-bold opacity-80">먼저 목표 빙고 줄을 완성했습니다.</p>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="btn-result-close" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 active:scale-95 transition">
+          보드 보기
         </button>
-        <button id="btn-result-close" class="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm w-full transition">
-          결과 보드 확인하기
-        </button>
-        <button id="btn-result-home" class="py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition">
-          나가기 (처음으로)
+        <button type="button" id="btn-result-rematch" class="theme-primary-btn flex-1 py-3 rounded-2xl font-game text-base shadow-md hover:opacity-95 active:scale-95 transition">
+          다시 하기
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Settings Modal (Visual Themes & Sound) -->
+  <div id="modal-settings" class="hidden pointer-events-none fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-5 max-w-sm w-full shadow-2xl flex flex-col gap-4 pointer-events-auto max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-200/70 pb-3">
+        <h2 class="font-game text-2xl flex items-center gap-2">⚙️ 설정</h2>
+        <button type="button" id="btn-close-settings" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs hover:bg-slate-200 active:scale-95 transition">
+          닫기
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-extrabold">전체 디자인 테마</span>
+          <span id="settings-theme-badge" class="theme-chip text-[11px] font-bold px-2.5 py-0.5 rounded-full">기본 테마</span>
+        </div>
+        <div id="visual-theme-list" class="flex flex-col gap-2">
+          <button type="button" data-visual-theme="default" class="theme-option-card w-full p-3 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-between gap-3 text-left active:scale-95 transition">
+            <div class="flex items-center gap-2.5 pointer-events-none">
+              <span class="text-2xl">✨</span>
+              <div>
+                <p class="font-extrabold text-sm text-slate-800 leading-tight">기본 테마</p>
+                <p class="text-[11px] font-semibold text-slate-500">깔끔한 화이트 · 인디고</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pointer-events-none">
+              <span class="w-4 h-4 rounded-full bg-indigo-500"></span>
+              <span class="w-4 h-4 rounded-full bg-purple-400"></span>
+              <span class="w-4 h-4 rounded-full bg-pink-400"></span>
+            </div>
+          </button>
+
+          <button type="button" data-visual-theme="pink" class="theme-option-card w-full p-3 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-between gap-3 text-left active:scale-95 transition">
+            <div class="flex items-center gap-2.5 pointer-events-none">
+              <span class="text-2xl">🩷</span>
+              <div>
+                <p class="font-extrabold text-sm text-pink-900 leading-tight">핑크 테마</p>
+                <p class="text-[11px] font-semibold text-pink-600">로즈 · 블러쉬 & 하트</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pointer-events-none">
+              <span class="w-4 h-4 rounded-full bg-pink-300"></span>
+              <span class="w-4 h-4 rounded-full bg-pink-500"></span>
+              <span class="w-4 h-4 rounded-full bg-rose-500"></span>
+            </div>
+          </button>
+
+          <button type="button" data-visual-theme="christmas" class="theme-option-card w-full p-3 rounded-2xl border-2 border-amber-300 bg-emerald-50 flex items-center justify-between gap-3 text-left active:scale-95 transition">
+            <div class="flex items-center gap-2.5 pointer-events-none">
+              <span class="text-2xl">🎄</span>
+              <div>
+                <p class="font-extrabold text-sm text-emerald-950 leading-tight">크리스마스 테마</p>
+                <p class="text-[11px] font-semibold text-red-700">딥그린 · 레드 · 골드 & 눈송이</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pointer-events-none">
+              <span class="w-4 h-4 rounded-full bg-emerald-800"></span>
+              <span class="w-4 h-4 rounded-full bg-red-700"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-400"></span>
+            </div>
+          </button>
+
+          <button type="button" data-visual-theme="beach" class="theme-option-card w-full p-3 rounded-2xl border-2 border-sky-200 bg-sky-50 flex items-center justify-between gap-3 text-left active:scale-95 transition">
+            <div class="flex items-center gap-2.5 pointer-events-none">
+              <span class="text-2xl">🏖️</span>
+              <div>
+                <p class="font-extrabold text-sm text-sky-950 leading-tight">여름 해변 테마</p>
+                <p class="text-[11px] font-semibold text-sky-700">오션 블루 · 모래색 & 파도</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pointer-events-none">
+              <span class="w-4 h-4 rounded-full bg-sky-500"></span>
+              <span class="w-4 h-4 rounded-full bg-teal-400"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-300"></span>
+            </div>
+          </button>
+
+          <button type="button" data-visual-theme="rainbow" class="theme-option-card w-full p-3 rounded-2xl border-2 border-purple-200 bg-gradient-to-r from-red-50 via-yellow-50 to-purple-50 flex items-center justify-between gap-3 text-left active:scale-95 transition">
+            <div class="flex items-center gap-2.5 pointer-events-none">
+              <span class="text-2xl">🌈</span>
+              <div>
+                <p class="font-extrabold text-sm text-purple-950 leading-tight">무지개 테마</p>
+                <p class="text-[11px] font-semibold text-purple-700">파스텔 레인보우 컬러</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pointer-events-none">
+              <span class="w-3.5 h-3.5 rounded-full bg-red-400"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-emerald-400"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-400"></span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sound Toggle Row -->
+      <div class="flex items-center justify-between bg-white/80 border border-slate-200 rounded-2xl p-3.5">
+        <div>
+          <p class="font-extrabold text-sm">효과음</p>
+          <p class="text-[11px] font-semibold opacity-70">터치, 빙고 줄 완성, 승리 사운드</p>
+        </div>
+        <button type="button" id="btn-settings-sound" class="px-4 py-2 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition">
+          켜짐 (ON)
+        </button>
+      </div>
+
+      <button type="button" id="btn-close-settings-bottom" class="theme-primary-btn w-full py-3 rounded-2xl font-game text-lg shadow-md active:scale-95 transition">
+        적용하고 닫기
+      </button>
+    </div>
+  </div>
+
   <script>
-    // ==========================================
-    // 1. Firebase Realtime Database Initialization
-    // ==========================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyCU8O4GuyfzFjXpjWp_3NstjSisJSeE3DE",
-      authDomain: "bingo-232bd.firebaseapp.com",
-      databaseURL: "https://bingo-232bd-default-rtdb.firebaseio.com",
-      projectId: "bingo-232bd",
-      storageBucket: "bingo-232bd.firebasestorage.app",
-      messagingSenderId: "447327362656",
-      appId: "1:447327362656:web:af33411d9809a6f2fe6d05",
-      measurementId: "G-Z7G11PPLND"
-    };
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+      // ==========================================
+      // 1. Firebase Initialization (Protected)
+      // ==========================================
+      const firebaseConfig = {
+        apiKey: "AIzaSyCU8O4GuyfzFjXpjWp_3NstjSisJSeE3DE",
+        authDomain: "bingo-232bd.firebaseapp.com",
+        databaseURL: "https://bingo-232bd-default-rtdb.firebaseio.com",
+        projectId: "bingo-232bd",
+        storageBucket: "bingo-232bd.firebasestorage.app",
+        messagingSenderId: "447327362656",
+        appId: "1:447327362656:web:af33411d9809a6f2fe6d05",
+        measurementId: "G-Z7G11PPLND"
+      };
 
-    // Unique per-device player ID persisted in session/local storage
-    let clientId = localStorage.getItem('bingo_client_id');
-    if (!clientId) {
-      clientId = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      localStorage.setItem('bingo_client_id', clientId);
-    }
-
-    const onlineDot = document.getElementById('online-dot');
-    const onlineText = document.getElementById('online-text');
-    const badgeOnlineAvail = document.getElementById('badge-online-avail');
-    let serverConnected = false;
-
-    db.ref('.info/connected').on('value', (snap) => {
-      serverConnected = snap.val() === true;
-      if (serverConnected) {
-        onlineDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        onlineText.textContent = '서버 연결됨';
-        badgeOnlineAvail.textContent = '실시간';
-        badgeOnlineAvail.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
-      } else {
-        onlineDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        onlineText.textContent = '연결 확인 중';
-        badgeOnlineAvail.textContent = '확인 중';
-        badgeOnlineAvail.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0';
-      }
-    });
-
-    function handleFirebaseError(err, fallbackMsg) {
-      const code = (err && err.code) || '';
-      const msg = (err && err.message) || '';
-      if (code === 'PERMISSION_DENIED' || msg.toLowerCase().includes('permission')) {
-        showToast('Firebase 권한 오류! Realtime Database 규칙(Rules)에서 read/write를 true(테스트 모드)로 허용해 주세요.', 'error', 4800);
-      } else {
-        showToast(fallbackMsg || '서버 통신 오류가 발생했습니다.', 'error', 3000);
-      }
-      console.error('[Firebase Error]', err);
-    }
-
-    // ==========================================
-    // 2. Web Audio API Sound Effects
-    // ==========================================
-    class SoundFX {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      }
-      playClick() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(500, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      }
-      playMark() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      }
-      playBingoLine() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const now = this.ctx.currentTime + i * 0.08;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.36);
-        });
-      }
-      playVictory() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const now = this.ctx.currentTime + i * 0.12;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (i === 3 ? 0.72 : 0.3));
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + (i === 3 ? 0.75 : 0.32));
-        });
-      }
-    }
-    const sfx = new SoundFX();
-
-    // ==========================================
-    // 3. Confetti Animation & Toast
-    // ==========================================
-    function fireConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#f43f5e'];
-      const particles = Array.from({ length: 120 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * canvas.height * 0.4,
-        r: 4 + Math.random() * 6,
-        dx: -2.5 + Math.random() * 5,
-        dy: 3 + Math.random() * 5,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        tilt: Math.random() * 10,
-        tiltAngle: 0.05 + Math.random() * 0.1,
-      }));
-      let frame = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.dx;
-          p.y += p.dy;
-          p.tilt += p.tiltAngle;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.tilt);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
-          ctx.restore();
-        });
-        frame++;
-        if (frame < 180) requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      draw();
-    }
-
-    function showToast(msg, type = 'info', duration = 2600) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
-      el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 opacity-0 translate-y-[-8px]`;
-      el.textContent = msg;
-      container.appendChild(el);
-      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-[-8px]'));
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-[-8px]');
-        setTimeout(() => el.remove(), 300);
-      }, duration);
-    }
-
-    // ==========================================
-    // 4. Game State & Logic
-    // ==========================================
-    const state = {
-      mode: 'ai', // 'online' | 'ai' | 'local'
-      size: 5,
-      targetLines: 3,
-      aiDiff: 'normal',
-      nickname: '플레이어',
-      roomCode: null,
-      roomRef: null,
-      playerRole: 'p1', // 'p1' | 'p2'
-      setupStep: 'p1',
-      setupBoard: [],
-      selectedPoolNum: null,
-      swapCellIndex: null,
-      // Active match state
-      p1Name: '나',
-      p2Name: 'AI',
-      p1Board: [],
-      p2Board: [],
-      calledNumbers: [],
-      turn: 'p1',
-      status: 'home', // 'home' | 'lobby' | 'playing' | 'ended'
-      winner: null,
-      prevMyLines: 0,
-      aiTimer: null,
-      resultModalDismissed: false,
-    };
-
-    function generateShuffledBoard(n) {
-      const arr = Array.from({ length: n * n }, (_, i) => i + 1);
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function getCompletedLinesInfo(board, calledSet, n) {
-      const winningCells = new Set();
-      let lines = 0;
-      if (!board || board.length !== n * n) return { lines: 0, winningCells };
-
-      for (let r = 0; r < n; r++) {
-        let ok = true;
-        const idxs = [];
-        for (let c = 0; c < n; c++) {
-          const idx = r * n + c;
-          idxs.push(idx);
-          if (!calledSet.has(board[idx])) ok = false;
-        }
-        if (ok) { lines++; idxs.forEach(i => winningCells.add(i)); }
-      }
-      for (let c = 0; c < n; c++) {
-        let ok = true;
-        const idxs = [];
-        for (let r = 0; r < n; r++) {
-          const idx = r * n + c;
-          idxs.push(idx);
-          if (!calledSet.has(board[idx])) ok = false;
-        }
-        if (ok) { lines++; idxs.forEach(i => winningCells.add(i)); }
-      }
-      let d1Ok = true;
-      const d1Idxs = [];
-      for (let i = 0; i < n; i++) {
-        const idx = i * n + i;
-        d1Idxs.push(idx);
-        if (!calledSet.has(board[idx])) d1Ok = false;
-      }
-      if (d1Ok) { lines++; d1Idxs.forEach(i => winningCells.add(i)); }
-
-      let d2Ok = true;
-      const d2Idxs = [];
-      for (let i = 0; i < n; i++) {
-        const idx = i * n + (n - 1 - i);
-        d2Idxs.push(idx);
-        if (!calledSet.has(board[idx])) d2Ok = false;
-      }
-      if (d2Ok) { lines++; d2Idxs.forEach(i => winningCells.add(i)); }
-
-      return { lines, winningCells };
-    }
-
-    function determineWinner(p1Lines, p2Lines, target, totalCalled, maxNum) {
-      const p1Win = p1Lines >= target;
-      const p2Win = p2Lines >= target;
-      if (p1Win && p2Win) return 'draw';
-      if (p1Win) return 'p1';
-      if (p2Win) return 'p2';
-      if (totalCalled >= maxNum) {
-        if (p1Lines > p2Lines) return 'p1';
-        if (p2Lines > p1Lines) return 'p2';
-        return 'draw';
-      }
-      return null;
-    }
-
-    function copyText(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+      let db = null;
       try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.', 'error');
-      }
-      ta.remove();
-    }
-
-    // ==========================================
-    // 5. Navigation & Home UI
-    // ==========================================
-    const viewHome = document.getElementById('view-home');
-    const viewSetup = document.getElementById('view-setup');
-    const viewGame = document.getElementById('view-game');
-    const modalResult = document.getElementById('modal-result');
-
-    function showView(name) {
-      viewHome.classList.add('hidden');
-      viewSetup.classList.add('hidden');
-      viewGame.classList.add('hidden');
-      if (name === 'home') viewHome.classList.remove('hidden');
-      if (name === 'setup') viewSetup.classList.remove('hidden');
-      if (name === 'game') viewGame.classList.remove('hidden');
-    }
-
-    function updateSizeAndLinesUI() {
-      const maxLines = state.size; // Dynamic: 1..3 for 3x3, 1..5 for 5x5, 1..6 for 6x6
-      if (state.targetLines > maxLines) state.targetLines = maxLines;
-      if (state.targetLines < 1) state.targetLines = 1;
-
-      document.querySelectorAll('.size-btn').forEach(btn => {
-        const s = Number(btn.dataset.size);
-        btn.className = s === state.size
-          ? 'size-btn py-3 rounded-2xl font-game text-lg border-2 border-indigo-600 bg-indigo-600 text-white shadow-md transition'
-          : 'size-btn py-3 rounded-2xl font-game text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 transition';
-      });
-
-      const container = document.getElementById('lines-selector');
-      container.innerHTML = '';
-      for (let l = 1; l <= maxLines; l++) {
-        const btn = document.createElement('button');
-        btn.className = l === state.targetLines
-          ? 'flex-1 min-w-[48px] py-2.5 rounded-xl font-bold text-sm border-2 border-pink-500 bg-pink-500 text-white shadow-md transition'
-          : 'flex-1 min-w-[48px] py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:border-pink-300 transition';
-        btn.textContent = `${l}줄`;
-        btn.addEventListener('click', () => {
-          sfx.playClick();
-          state.targetLines = l;
-          updateSizeAndLinesUI();
-        });
-        container.appendChild(btn);
-      }
-
-      document.getElementById('label-size-desc').textContent = `${state.size}×${state.size} (1~${state.size * state.size})`;
-      document.getElementById('label-lines-desc').textContent = `${state.targetLines}줄 먼저 완성`;
-    }
-
-    document.querySelectorAll('.size-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sfx.playClick();
-        state.size = Number(btn.dataset.size);
-        if (state.size === 3) state.targetLines = 2;
-        else if (state.size === 4) state.targetLines = 3;
-        else if (state.size === 5) state.targetLines = 3;
-        else if (state.size === 6) state.targetLines = 4;
-        updateSizeAndLinesUI();
-      });
-    });
-
-    document.getElementById('btn-sound').addEventListener('click', () => {
-      sfx.muted = !sfx.muted;
-      document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
-      document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
-      showToast(sfx.muted ? '효과음이 꺼졌습니다.' : '효과음이 켜졌습니다.');
-    });
-
-    function leaveToHome() {
-      if (state.roomRef) {
-        state.roomRef.off();
-        state.roomRef = null;
-      }
-      if (state.aiTimer) {
-        clearTimeout(state.aiTimer);
-        state.aiTimer = null;
-      }
-      modalResult.classList.add('hidden');
-      state.roomCode = null;
-      state.status = 'home';
-      state.resultModalDismissed = false;
-      showView('home');
-    }
-    document.getElementById('btn-home').addEventListener('click', leaveToHome);
-    document.getElementById('btn-setup-back').addEventListener('click', leaveToHome);
-    document.getElementById('btn-game-exit').addEventListener('click', leaveToHome);
-    document.getElementById('btn-result-home').addEventListener('click', leaveToHome);
-
-    // ==========================================
-    // 6. Board Setup Phase
-    // ==========================================
-    function openSetupView() {
-      state.setupBoard = generateShuffledBoard(state.size);
-      state.selectedPoolNum = null;
-      state.swapCellIndex = null;
-
-      const roomBar = document.getElementById('setup-room-bar');
-      roomBar.classList.toggle('hidden', state.mode !== 'online');
-      if (state.mode === 'online') {
-        document.getElementById('display-room-code').textContent = state.roomCode || '----';
-      }
-
-      document.getElementById('setup-rule-badge').textContent = `${state.size}×${state.size} · ${state.targetLines}줄`;
-      const btnReady = document.getElementById('btn-setup-ready');
-      btnReady.disabled = false;
-
-      if (state.mode === 'local' && state.setupStep === 'p1') {
-        document.getElementById('setup-title').textContent = '1P 빙고판 배치하기';
-        document.getElementById('setup-subtitle').textContent = '2P는 잠시 화면을 보지 마세요!';
-        btnReady.textContent = '1P 완료 · 2P 배치로 이동';
-      } else if (state.mode === 'local' && state.setupStep === 'p2') {
-        document.getElementById('setup-title').textContent = '2P 빙고판 배치하기';
-        document.getElementById('setup-subtitle').textContent = '완료하면 바로 대결이 시작됩니다!';
-        btnReady.textContent = '대결 시작!';
-      } else if (state.mode === 'online') {
-        document.getElementById('setup-title').textContent = '내 빙고판 배치하기';
-        document.getElementById('setup-subtitle').textContent = '두 칸을 차례로 눌러 바꾸거나 비운 뒤 숫자를 배치하세요.';
-        btnReady.textContent = '준비 완료';
-      } else {
-        document.getElementById('setup-title').textContent = '내 빙고판 배치하기';
-        document.getElementById('setup-subtitle').textContent = '두 칸을 차례로 눌러 바꾸거나 랜덤 채우기를 눌러보세요.';
-        btnReady.textContent = 'AI 대결 시작!';
-      }
-
-      renderSetupBoard();
-      showView('setup');
-    }
-
-    function renderSetupBoard() {
-      const grid = document.getElementById('setup-grid');
-      const pool = document.getElementById('setup-number-pool');
-      const total = state.size * state.size;
-      grid.style.gridTemplateColumns = `repeat(${state.size}, minmax(0, 1fr))`;
-      grid.innerHTML = '';
-
-      const usedNums = new Set(state.setupBoard.filter(v => v !== null));
-      const nextAvailable = (() => {
-        for (let i = 1; i <= total; i++) if (!usedNums.has(i)) return i;
-        return null;
-      })();
-
-      state.setupBoard.forEach((val, idx) => {
-        const btn = document.createElement('button');
-        const fontSize = state.size >= 6 ? 'text-sm sm:text-base' : state.size === 5 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
-        let cls = `bingo-cell rounded-xl sm:rounded-2xl font-game ${fontSize} flex items-center justify-center border-2 transition `;
-        if (state.swapCellIndex === idx) {
-          cls += 'cell-swap-selected border-indigo-600 text-indigo-900 ';
-        } else if (val !== null) {
-          cls += 'bg-white border-indigo-200 text-indigo-800 shadow-sm hover:border-indigo-400 ';
+        if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.database();
         } else {
-          cls += 'bg-indigo-50/60 border-dashed border-indigo-300 text-indigo-300 hover:bg-indigo-100/70 ';
+          const badge = document.getElementById('online-status-badge');
+          if (badge) {
+            badge.textContent = '오프라인 모드';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+          }
         }
-        btn.className = cls;
-        btn.textContent = val !== null ? val : '+';
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        db = null;
+      }
 
-        btn.addEventListener('click', () => {
-          sfx.playClick();
-          // If a pool number is selected, place it directly into this cell
-          if (state.selectedPoolNum !== null && !usedNums.has(state.selectedPoolNum)) {
-            state.setupBoard[idx] = state.selectedPoolNum;
-            state.selectedPoolNum = null;
-            state.swapCellIndex = null;
-            renderSetupBoard();
-            return;
-          }
-          // Empty cell: fill next available number
-          if (val === null) {
-            if (nextAvailable !== null) state.setupBoard[idx] = nextAvailable;
-            state.swapCellIndex = null;
-            renderSetupBoard();
-            return;
-          }
-          // Filled cell: tap two filled cells to swap their numbers
-          if (state.swapCellIndex === null) {
-            state.swapCellIndex = idx;
-          } else if (state.swapCellIndex === idx) {
-            // Tapping same cell twice clears it
-            state.setupBoard[idx] = null;
-            state.swapCellIndex = null;
+      const clientId = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+      // ==========================================
+      // 2. Web Audio SFX & Confetti
+      // ==========================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playTone(freq, duration, type, volume) {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(volume || 0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      const sfx = {
+        click: function () { playTone(520, 0.08, 'triangle', 0.07); },
+        mark: function () { playTone(660, 0.12, 'sine', 0.09); },
+        line: function () {
+          playTone(523, 0.12, 'triangle', 0.09);
+          setTimeout(function () { playTone(659, 0.14, 'triangle', 0.09); }, 90);
+          setTimeout(function () { playTone(784, 0.22, 'triangle', 0.1); }, 180);
+        },
+        win: function () {
+          [523, 659, 784, 1046].forEach(function (n, idx) {
+            setTimeout(function () { playTone(n, 0.28, 'triangle', 0.11); }, idx * 110);
+          });
+        },
+        lose: function () {
+          playTone(360, 0.18, 'sawtooth', 0.06);
+          setTimeout(function () { playTone(260, 0.3, 'sawtooth', 0.06); }, 160);
+        }
+      };
+
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+      let confettiParticles = [];
+      let confettiRaf = null;
+
+      function resizeConfetti() {
+        if (!confettiCanvas) return;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        if (!confettiCanvas || !confettiCtx) return;
+        const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#f43f5e'];
+        confettiParticles = [];
+        for (let i = 0; i < 110; i++) {
+          confettiParticles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 5,
+            vy: 3 + Math.random() * 4.5,
+            size: 6 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 10
+          });
+        }
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        const start = Date.now();
+        function step() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          confettiParticles.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            confettiCtx.save();
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate((p.rot * Math.PI) / 180);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            confettiCtx.restore();
+          });
+          if (Date.now() - start < 4000) {
+            confettiRaf = requestAnimationFrame(step);
           } else {
-            const temp = state.setupBoard[state.swapCellIndex];
-            state.setupBoard[state.swapCellIndex] = state.setupBoard[idx];
-            state.setupBoard[idx] = temp;
-            state.swapCellIndex = null;
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
           }
-          renderSetupBoard();
-        });
-        grid.appendChild(btn);
-      });
+        }
+        step();
+      }
 
-      // Number pool
-      pool.innerHTML = '';
-      for (let i = 1; i <= total; i++) {
-        const used = usedNums.has(i);
-        const chip = document.createElement('button');
-        chip.className = `min-w-[32px] h-8 px-2 rounded-lg text-xs font-extrabold transition ${
-          used
-            ? 'bg-slate-200/70 text-slate-400 line-through cursor-default'
-            : state.selectedPoolNum === i
-              ? 'bg-indigo-600 text-white shadow-sm scale-105'
-              : 'bg-white border border-slate-200 text-slate-700 hover:border-indigo-400'
-        }`;
-        chip.textContent = i;
-        chip.disabled = used;
-        chip.addEventListener('click', () => {
-          sfx.playClick();
+      // ==========================================
+      // 3. UI Helpers (Toast, Modals, Copy)
+      // ==========================================
+      function showToast(msg, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        let bg = 'bg-slate-800 text-white';
+        if (type === 'error') bg = 'bg-rose-600 text-white';
+        if (type === 'success') bg = 'bg-emerald-600 text-white';
+        if (type === 'info') bg = 'bg-indigo-600 text-white';
+        el.className = 'toast-enter px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center pointer-events-none ' + bg;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 250);
+        }, 3200);
+      }
+
+      function showModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.remove('hidden', 'pointer-events-none');
+        m.classList.add('flex');
+      }
+
+      function hideModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.add('hidden', 'pointer-events-none');
+        m.classList.remove('flex');
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('유주와 함께하는 빙고게임 초대 링크가 복사되었습니다!', 'success');
+        } catch (e) {
+          showToast('링크 복사에 실패했습니다.', 'error');
+        }
+      }
+
+      function handleFirebaseError(err, fallbackMsg) {
+        console.error('Firebase Error:', err);
+        const msg = err && err.message ? err.message : '';
+        if (msg.toLowerCase().indexOf('permission') !== -1) {
+          showToast('권한 오류! Firebase 콘솔 > Realtime Database > 규칙에서 ".read": true, ".write": true 로 설정 후 게시해주세요.', 'error');
+        } else {
+          showToast(fallbackMsg || '서버 연결 오류가 발생했습니다.', 'error');
+        }
+      }
+
+      // ==========================================
+      // 4. Visual Theme Manager
+      // ==========================================
+      const VISUAL_THEME_NAMES = {
+        default: '기본 테마',
+        pink: '핑크 테마',
+        christmas: '크리스마스 테마',
+        beach: '여름 해변 테마',
+        rainbow: '무지개 테마'
+      };
+      const VISUAL_THEME_STORAGE_KEY = 'custom_bingo_visual_theme_v2';
+
+      function syncSoundUI() {
+        const iconEl = document.getElementById('sound-icon');
+        if (iconEl) iconEl.textContent = soundEnabled ? '🔊' : '🔇';
+        const btn = document.getElementById('btn-settings-sound');
+        if (btn) {
+          btn.textContent = soundEnabled ? '켜짐 (ON)' : '꺼짐 (OFF)';
+          btn.className = 'px-4 py-2 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition ' + (
+            soundEnabled ? 'theme-primary-btn' : 'bg-slate-200 text-slate-600'
+          );
+        }
+      }
+
+      function renderThemeDecorations(themeKey) {
+        const layer = document.getElementById('theme-decor-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+
+        let items = [];
+        let animName = 'gentleBob';
+        let count = 0;
+
+        if (themeKey === 'pink') {
+          items = ['💕', '✨', '🌸', '🩷'];
+          animName = 'floatUp';
+          count = 14;
+        } else if (themeKey === 'christmas') {
+          items = ['❄️', '❅', '✨', '🎄'];
+          animName = 'snowFall';
+          count = 18;
+        } else if (themeKey === 'beach') {
+          items = ['🌊', '☀️', '🌴', '🐚'];
+          animName = 'gentleBob';
+          count = 10;
+        } else if (themeKey === 'rainbow') {
+          items = ['🌈', '✨', '⭐', '💫'];
+          animName = 'gentleBob';
+          count = 12;
+        }
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'decor-particle';
+          el.textContent = items[i % items.length];
+          el.style.left = Math.round(Math.random() * 94) + '%';
+          el.style.fontSize = (16 + Math.round(Math.random() * 14)) + 'px';
+          if (animName === 'snowFall' || animName === 'floatUp') {
+            el.style.top = '0';
+            const dur = 7 + Math.random() * 8;
+            const delay = -Math.random() * dur;
+            el.style.animation = animName + ' ' + dur.toFixed(1) + 's linear ' + delay.toFixed(1) + 's infinite';
+          } else {
+            el.style.top = Math.round(5 + Math.random() * 85) + '%';
+            const dur = 3.5 + Math.random() * 3.5;
+            const delay = -Math.random() * dur;
+            el.style.animation = animName + ' ' + dur.toFixed(1) + 's ease-in-out ' + delay.toFixed(1) + 's infinite';
+          }
+          layer.appendChild(el);
+        }
+      }
+
+      function applyVisualTheme(themeKey, shouldSave) {
+        const key = VISUAL_THEME_NAMES[themeKey] ? themeKey : 'default';
+        document.body.setAttribute('data-theme', key);
+        const badge = document.getElementById('settings-theme-badge');
+        if (badge) badge.textContent = VISUAL_THEME_NAMES[key];
+
+        document.querySelectorAll('.theme-option-card').forEach(function (card) {
+          card.classList.toggle('is-selected', card.dataset.visualTheme === key);
+        });
+
+        renderThemeDecorations(key);
+        if (shouldSave) {
+          try { localStorage.setItem(VISUAL_THEME_STORAGE_KEY, key); } catch (e) {}
+        }
+      }
+
+      // ==========================================
+      // 5. Expanded Content Pools
+      // ==========================================
+      const ANIMAL_LIST = [
+        '사자', '호랑이', '곰', '여우', '늑대', '토끼', '다람쥐', '고슴도치', '코끼리', '기린',
+        '하마', '코뿔소', '얼룩말', '사슴', '원숭이', '침팬지', '고릴라', '판다', '코알라', '캥거루',
+        '펭귄', '부엉이', '독수리', '참새', '까치', '비둘기', '오리', '백조', '플라밍고', '공작',
+        '앵무새', '타조', '개', '고양이', '햄스터', '돼지', '소', '말', '양', '염소',
+        '닭', '돌고래', '고래', '상어', '바다표범', '해달', '문어', '오징어', '게', '거북이',
+        '악어', '개구리', '뱀', '카멜레온', '도마뱀', '나비', '벌', '무당벌레', '사슴벌레', '미어캣'
+      ];
+
+      const HANGUL_LIST = [
+        'ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ',
+        'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ', 'ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ', 'ㅏ',
+        'ㅑ', 'ㅓ', 'ㅕ', 'ㅗ', 'ㅛ', 'ㅜ', 'ㅠ', 'ㅡ', 'ㅣ', 'ㅐ',
+        'ㅒ', 'ㅔ', 'ㅖ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅢ'
+      ];
+
+      const COLOR_MAP = {
+        '빨강': '#EF4444', '주황': '#F97316', '노랑': '#EAB308', '연두': '#84CC16',
+        '초록': '#22C55E', '청록': '#14B8A6', '하늘': '#38BDF8', '파랑': '#3B82F6',
+        '남색': '#3730A3', '보라': '#8B5CF6', '자주': '#C026D3', '분홍': '#EC4899',
+        '갈색': '#92400E', '베이지': '#D6C7AE', '회색': '#6B7280', '검정': '#1F2937',
+        '흰색': '#F8FAFC', '금색': '#D4AF37', '은색': '#C0C0C0', '민트': '#6EE7B7',
+        '산호': '#FB7185', '복숭아': '#FDBA74', '레몬': '#FEF08A', '라벤더': '#C4B5FD',
+        '올리브': '#65A30D', '카키': '#78716C', '와인': '#881337', '버건디': '#9F1239',
+        '네이비': '#1E3A8A', '에메랄드': '#10B981', '터키석': '#06B6D4', '크림': '#FEF3C7',
+        '아이보리': '#FFFBEB', '차콜': '#374151', '슬레이트': '#64748B', '로즈': '#F43F5E',
+        '마젠타': '#D946EF', '인디고': '#4F46E5', '시안': '#0EA5E9', '라임': '#A3E635',
+        '앰버': '#F59E0B', '초콜릿': '#78350F', '캐러멜': '#B45309', '체리': '#BE123C',
+        '벚꽃': '#FBCFE8', '수박': '#F87171', '겨자': '#CA8A04', '연보라': '#DDD6FE'
+      };
+      const COLOR_LIST = Object.keys(COLOR_MAP);
+      const LIGHT_COLORS = new Set(['흰색', '크림', '아이보리', '레몬', '베이지', '은색', '벚꽃', '연보라']);
+
+      const NUMBER_POOL_MAX = { 3: 25, 4: 35, 5: 50, 6: 60 };
+      const THEME_META = {
+        number: { label: '숫자', short: '숫자' },
+        animal: { label: '동물이름', short: '동물' },
+        hangul: { label: '자음·모음', short: '자음·모음' },
+        color: { label: '색깔', short: '색깔' }
+      };
+
+      // ==========================================
+      // 6. State & Core Game Logic
+      // ==========================================
+      const state = {
+        mode: 'ai',          // 'online' | 'ai' | 'local'
+        theme: 'number',     // 'number' | 'animal' | 'hangul' | 'color'
+        size: 5,
+        targetLines: 3,
+        nickname: '',
+        roomCode: null,
+        roomRef: null,
+        playerRole: 'p1',
+        setupStep: 'p1',
+        setupBoard: [],
+        selectedPoolItem: null,
+        swapCellIndex: null,
+        p1Name: '나',
+        p2Name: '상대',
+        p1Board: [],
+        p2Board: [],
+        calledItems: [],
+        turn: 'p1',
+        winner: null,
+        status: 'home',
+        prevMyLines: 0,
+        aiTimer: null,
+        resultShown: false
+      };
+
+      function getNickname() {
+        const input = document.getElementById('input-nickname');
+        const val = input ? input.value.trim() : '';
+        return val || ('플레이어' + Math.floor(10 + Math.random() * 89));
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function normalizeArray(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(function (v) { return v !== undefined && v !== null; });
+        return Object.keys(val).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return val[k]; });
+      }
+
+      function getThemeItems(theme, n) {
+        if (theme === 'animal') return ANIMAL_LIST.slice();
+        if (theme === 'hangul') return HANGUL_LIST.slice();
+        if (theme === 'color') return COLOR_LIST.slice();
+        const maxNum = NUMBER_POOL_MAX[n] || Math.max(n * n * 2, 50);
+        const nums = [];
+        for (let i = 1; i <= maxNum; i++) nums.push(String(i));
+        return nums;
+      }
+
+      function pickRandomBoardItems(theme, n) {
+        return shuffle(getThemeItems(theme, n)).slice(0, n * n);
+      }
+
+      function createColorSwatch(colorName, sizeClass) {
+        const hex = COLOR_MAP[colorName] || '#CBD5E1';
+        const dot = document.createElement('span');
+        const isLight = LIGHT_COLORS.has(colorName);
+        dot.className = 'inline-block rounded-full shrink-0 pointer-events-none ' + (sizeClass || 'w-3.5 h-3.5') + (isLight ? ' border border-slate-300' : ' border border-black/10');
+        dot.style.backgroundColor = hex;
+        return dot;
+      }
+
+      function renderCellContent(el, item, theme, isOpp) {
+        el.innerHTML = '';
+        if (theme === 'color' && COLOR_MAP[item]) {
+          el.classList.add('flex-col', 'gap-0.5');
+          const swatchSize = isOpp ? 'w-3 h-3' : (state.size >= 6 ? 'w-3.5 h-3.5' : (state.size === 5 ? 'w-4 h-4' : 'w-5 h-5 sm:w-6 sm:h-6'));
+          el.appendChild(createColorSwatch(item, swatchSize));
+          const lbl = document.createElement('span');
+          lbl.textContent = item;
+          lbl.className = 'leading-tight pointer-events-none';
+          el.appendChild(lbl);
+        } else {
+          el.textContent = item;
+        }
+      }
+
+      function getCellFontClass(theme, n, isOpp) {
+        if (theme === 'animal' || theme === 'color') {
+          if (isOpp) return n >= 6 ? 'text-[8px] leading-tight px-0.5' : (n === 5 ? 'text-[9px] leading-tight px-0.5' : 'text-[10px] leading-tight px-0.5');
+          if (n >= 6) return 'text-[10px] sm:text-xs leading-tight px-0.5';
+          if (n === 5) return 'text-[11px] sm:text-sm leading-tight px-0.5';
+          if (n === 4) return 'text-xs sm:text-base leading-tight px-1';
+          return 'text-sm sm:text-lg leading-tight px-1';
+        }
+        if (isOpp) return n >= 6 ? 'text-[10px]' : 'text-xs';
+        if (n >= 6) return 'text-sm sm:text-base';
+        if (n === 5) return 'text-base sm:text-xl';
+        return 'text-xl sm:text-3xl';
+      }
+
+      function getWinningLines(n) {
+        const lines = [];
+        for (let r = 0; r < n; r++) {
+          const row = [];
+          for (let c = 0; c < n; c++) row.push(r * n + c);
+          lines.push(row);
+        }
+        for (let c = 0; c < n; c++) {
+          const col = [];
+          for (let r = 0; r < n; r++) col.push(r * n + c);
+          lines.push(col);
+        }
+        const diag1 = [];
+        const diag2 = [];
+        for (let i = 0; i < n; i++) {
+          diag1.push(i * n + i);
+          diag2.push(i * n + (n - 1 - i));
+        }
+        lines.push(diag1);
+        lines.push(diag2);
+        return lines;
+      }
+
+      function evaluateBoard(board, calledSet, n) {
+        const lines = getWinningLines(n);
+        let count = 0;
+        const winningCells = new Set();
+        lines.forEach(function (line) {
+          if (line.every(function (idx) { return board[idx] !== undefined && calledSet.has(String(board[idx])); })) {
+            count++;
+            line.forEach(function (idx) { winningCells.add(idx); });
+          }
+        });
+        return { lines: count, winningCells: winningCells };
+      }
+
+      // ==========================================
+      // 7. View Navigation & UI Sync
+      // ==========================================
+      function showView(name) {
+        ['home', 'setup', 'game'].forEach(function (v) {
+          const el = document.getElementById('view-' + v);
+          el.classList.toggle('hidden', v !== name);
+          el.classList.toggle('flex', v === name);
+        });
+      }
+
+      function updateThemeTabsUI() {
+        const poolCount = getThemeItems(state.theme, state.size).length;
+        const descMap = {
+          number: '1~' + poolCount + ' 숫자 풀',
+          animal: '동물 이름 ' + poolCount + '종 풀',
+          hangul: '자음·모음 ' + poolCount + '자 풀',
+          color: '색깔 ' + poolCount + '종 풀'
+        };
+        document.getElementById('label-theme-desc').textContent = descMap[state.theme];
+        document.getElementById('setup-rule-badge').textContent = state.size + '×' + state.size + ' · ' + state.targetLines + '줄 · ' + THEME_META[state.theme].short;
+
+        document.querySelectorAll('.theme-tab, .setup-theme-tab').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.content === state.theme);
+        });
+      }
+
+      function updateSizeAndLinesUI() {
+        document.getElementById('label-size-desc').textContent = state.size + '×' + state.size + ' (' + (state.size * state.size) + '칸)';
+        document.querySelectorAll('.size-btn').forEach(function (btn) {
+          btn.classList.toggle('is-active', Number(btn.dataset.size) === state.size);
+        });
+
+        const maxLines = state.size <= 3 ? 3 : 5;
+        if (state.targetLines > maxLines) state.targetLines = maxLines;
+        document.getElementById('label-lines-desc').textContent = state.targetLines + '줄 먼저 완성';
+
+        const container = document.getElementById('lines-selector');
+        container.innerHTML = '';
+        for (let l = 1; l <= maxLines; l++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.line = String(l);
+          btn.textContent = l + '줄';
+          btn.className = 'line-btn px-4 py-2 rounded-xl font-game text-base active:scale-95 ' + (l === state.targetLines ? 'is-active' : '');
+          container.appendChild(btn);
+        }
+        updateThemeTabsUI();
+      }
+
+      function switchContentTheme(newTheme, fromSetup) {
+        if (!THEME_META[newTheme] || state.theme === newTheme) return;
+        sfx.click();
+        state.theme = newTheme;
+        updateThemeTabsUI();
+
+        if (fromSetup) {
+          state.setupBoard = pickRandomBoardItems(state.theme, state.size);
+          state.selectedPoolItem = null;
           state.swapCellIndex = null;
-          state.selectedPoolNum = state.selectedPoolNum === i ? null : i;
           renderSetupBoard();
-        });
-        pool.appendChild(chip);
-      }
 
-      document.getElementById('setup-filled-count').textContent = `${usedNums.size}/${total}`;
-      document.getElementById('btn-setup-ready').disabled = usedNums.size < total;
-    }
-
-    document.getElementById('btn-auto-fill').addEventListener('click', () => {
-      sfx.playClick();
-      state.setupBoard = generateShuffledBoard(state.size);
-      state.selectedPoolNum = null;
-      state.swapCellIndex = null;
-      renderSetupBoard();
-    });
-
-    document.getElementById('btn-clear-board').addEventListener('click', () => {
-      sfx.playClick();
-      state.setupBoard = Array(state.size * state.size).fill(null);
-      state.selectedPoolNum = null;
-      state.swapCellIndex = null;
-      renderSetupBoard();
-    });
-
-    document.getElementById('btn-copy-code').addEventListener('click', () => {
-      copyText(state.roomCode || '', `방 코드 [${state.roomCode}] 복사 완료!`);
-    });
-
-    document.getElementById('btn-copy-link').addEventListener('click', () => {
-      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-      copyText(url, '초대 링크가 복사되었습니다! 친구에게 보내보세요.');
-    });
-
-    // ==========================================
-    // 7. Mode Launchers & Online Room Sync
-    // ==========================================
-    function getNickname() {
-      const val = document.getElementById('input-nickname').value.trim();
-      return val || '플레이어';
-    }
-
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
-
-    document.getElementById('btn-start-ai').addEventListener('click', () => {
-      sfx.playClick();
-      state.mode = 'ai';
-      state.nickname = getNickname();
-      state.aiDiff = document.getElementById('select-ai-diff').value;
-      state.playerRole = 'p1';
-      state.p1Name = state.nickname;
-      const diffLabel = state.aiDiff === 'easy' ? '쉬움' : state.aiDiff === 'hard' ? '어려움' : '보통';
-      state.p2Name = `AI (${diffLabel})`;
-      openSetupView();
-    });
-
-    document.getElementById('btn-start-local').addEventListener('click', () => {
-      sfx.playClick();
-      state.mode = 'local';
-      state.setupStep = 'p1';
-      state.playerRole = 'p1';
-      state.p1Name = '1P';
-      state.p2Name = '2P';
-      openSetupView();
-    });
-
-    document.getElementById('btn-create-room').addEventListener('click', async () => {
-      sfx.playClick();
-      state.nickname = getNickname();
-      const code = generateRoomCode();
-      const ref = db.ref(`rooms/${code}`);
-
-      try {
-        await ref.set({
-          size: state.size,
-          targetLines: state.targetLines,
-          status: 'lobby',
-          turn: 'p1',
-          calledNumbers: [],
-          winner: null,
-          p1Id: clientId,
-          p1Name: state.nickname,
-          p1Ready: false,
-          p1Board: [],
-          p2Id: '',
-          p2Name: '',
-          p2Ready: false,
-          p2Board: [],
-          createdAt: Date.now(),
-        });
-        state.mode = 'online';
-        state.roomCode = code;
-        state.playerRole = 'p1';
-        openSetupView();
-        subscribeRoom(code);
-        showToast(`방 [${code}] 생성 완료! 링크를 공유해 친구를 초대하세요.`, 'success');
-      } catch (err) {
-        handleFirebaseError(err, '방 생성에 실패했습니다. 네트워크 연결을 확인해주세요.');
-      }
-    });
-
-    document.getElementById('btn-join-room').addEventListener('click', async () => {
-      sfx.playClick();
-      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
-      if (code.length < 4) {
-        showToast('4자리 방 코드를 입력해주세요.', 'error');
-        return;
-      }
-      state.nickname = getNickname();
-      const ref = db.ref(`rooms/${code}`);
-
-      try {
-        const snap = await ref.once('value');
-        if (!snap.exists()) {
-          showToast('존재하지 않는 방 코드입니다.', 'error');
-          return;
+          if (state.mode === 'online' && db && state.roomCode) {
+            db.ref('rooms/' + state.roomCode).update({
+              theme: state.theme,
+              p1Ready: false,
+              p2Ready: false
+            }).catch(function (err) {
+              handleFirebaseError(err, '테마 동기화에 실패했습니다.');
+            });
+          }
         }
-        const data = snap.val();
-        if (data.p2Id && data.p2Id !== clientId && data.p1Id !== clientId) {
-          showToast('이미 2명이 참여 중인 방입니다.', 'error');
-          return;
+      }
+
+      function goHome() {
+        if (state.aiTimer) clearTimeout(state.aiTimer);
+        if (state.roomRef) {
+          state.roomRef.off();
+          state.roomRef = null;
+        }
+        state.roomCode = null;
+        state.status = 'home';
+        state.resultShown = false;
+        hideModal('modal-result');
+        hideModal('modal-local-pass');
+        updateSizeAndLinesUI();
+        showView('home');
+      }
+
+      // ==========================================
+      // 8. Board Setup View
+      // ==========================================
+      function openSetupView(step) {
+        state.setupStep = step || 'p1';
+        state.status = 'lobby';
+        state.setupBoard = pickRandomBoardItems(state.theme, state.size);
+        state.selectedPoolItem = null;
+        state.swapCellIndex = null;
+
+        const isOnline = state.mode === 'online';
+        document.getElementById('setup-room-bar').classList.toggle('hidden', !isOnline);
+        document.getElementById('setup-online-status').classList.toggle('hidden', !isOnline);
+        if (isOnline && state.roomCode) {
+          document.getElementById('display-room-code').textContent = state.roomCode;
         }
 
-        state.mode = 'online';
-        state.roomCode = code;
-        state.size = Number(data.size) || 5;
-        state.targetLines = Number(data.targetLines) || 3;
-        state.playerRole = data.p1Id === clientId ? 'p1' : 'p2';
+        document.getElementById('setup-title').textContent =
+          state.mode === 'local' ? ((state.setupStep === 'p1' ? state.p1Name : state.p2Name) + ' 빙고판 배치') : '내 빙고판 배치하기';
 
-        if (state.playerRole === 'p2') {
-          await ref.update({
-            p2Id: clientId,
-            p2Name: state.nickname,
-            p2Ready: false,
+        const readyBtn = document.getElementById('btn-setup-ready');
+        readyBtn.disabled = false;
+        readyBtn.textContent = '준비 완료';
+
+        updateThemeTabsUI();
+        renderSetupBoard();
+        showView('setup');
+      }
+
+      function renderSetupBoard() {
+        const grid = document.getElementById('setup-grid');
+        const pool = document.getElementById('setup-number-pool');
+        const allItems = getThemeItems(state.theme, state.size);
+        const total = state.size * state.size;
+
+        grid.style.gridTemplateColumns = 'repeat(' + state.size + ', minmax(0, 1fr))';
+        grid.innerHTML = '';
+
+        const used = new Set(state.setupBoard.filter(function (v) { return v !== null; }));
+        const nextAvail = allItems.find(function (item) { return !used.has(item); }) || null;
+        const fontCls = getCellFontClass(state.theme, state.size, false);
+
+        state.setupBoard.forEach(function (val, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'bingo-cell rounded-xl sm:rounded-2xl font-game ' + fontCls + ' flex items-center justify-center text-center border-2 ';
+          if (state.swapCellIndex === idx) {
+            cls += 'cell-swap-selected ';
+          } else if (val !== null) {
+            cls += 'cell-default shadow-sm ';
+          } else {
+            cls += 'bg-white/50 border-dashed border-slate-300 text-slate-400 ';
+          }
+          btn.className = cls;
+          if (val !== null) {
+            renderCellContent(btn, val, state.theme, false);
+          } else {
+            btn.textContent = '+';
+          }
+
+          btn.addEventListener('click', function () {
+            sfx.click();
+            if (state.selectedPoolItem !== null && !used.has(state.selectedPoolItem)) {
+              state.setupBoard[idx] = state.selectedPoolItem;
+              state.selectedPoolItem = null;
+              state.swapCellIndex = null;
+              renderSetupBoard();
+              return;
+            }
+            if (val === null) {
+              if (nextAvail !== null) state.setupBoard[idx] = nextAvail;
+              state.swapCellIndex = null;
+              renderSetupBoard();
+              return;
+            }
+            if (state.swapCellIndex === null) {
+              state.swapCellIndex = idx;
+            } else if (state.swapCellIndex === idx) {
+              state.setupBoard[idx] = null;
+              state.swapCellIndex = null;
+            } else {
+              const tmp = state.setupBoard[state.swapCellIndex];
+              state.setupBoard[state.swapCellIndex] = state.setupBoard[idx];
+              state.setupBoard[idx] = tmp;
+              state.swapCellIndex = null;
+            }
+            renderSetupBoard();
           });
-        }
-        openSetupView();
-        subscribeRoom(code);
-        showToast(`방 [${code}]에 입장했습니다!`, 'success');
-      } catch (err) {
-        handleFirebaseError(err, '방 입장에 실패했습니다.');
-      }
-    });
 
-    function subscribeRoom(code) {
-      if (state.roomRef) state.roomRef.off();
-      const ref = db.ref(`rooms/${code}`);
-      state.roomRef = ref;
+          grid.appendChild(btn);
+        });
 
-      ref.on('value', (snap) => {
-        if (!snap.exists()) {
-          showToast('방이 종료되었습니다.', 'error');
-          leaveToHome();
-          return;
-        }
-        const data = snap.val();
-        state.size = Number(data.size) || 5;
-        state.targetLines = Number(data.targetLines) || 3;
-        state.p1Name = data.p1Name || '방장';
-        state.p2Name = data.p2Name || '상대방';
-        state.p1Board = Array.isArray(data.p1Board) ? data.p1Board : Object.values(data.p1Board || {});
-        state.p2Board = Array.isArray(data.p2Board) ? data.p2Board : Object.values(data.p2Board || {});
-        state.calledNumbers = Array.isArray(data.calledNumbers) ? data.calledNumbers : Object.values(data.calledNumbers || {});
-        state.turn = data.turn || 'p1';
-        state.winner = data.winner || null;
-
-        // Lobby status badges
-        const p1Badge = document.getElementById('lobby-p1-status');
-        const p2Badge = document.getElementById('lobby-p2-status');
-        p1Badge.textContent = `${data.p1Name || '방장'} ${data.p1Ready ? '✅ 준비완료' : '배치중'}`;
-        p1Badge.className = data.p1Ready
-          ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
-          : 'px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700';
-
-        if (data.p2Id) {
-          p2Badge.textContent = `${data.p2Name || '상대'} ${data.p2Ready ? '✅ 준비완료' : '배치중'}`;
-          p2Badge.className = data.p2Ready
-            ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
-            : 'px-2.5 py-1 rounded-full bg-pink-50 text-pink-700';
-        } else {
-          p2Badge.textContent = '상대 입장 대기...';
-          p2Badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-400';
-        }
-
-        if (data.status === 'lobby' && (state.status === 'playing' || state.status === 'ended')) {
-          state.status = 'lobby';
-          state.resultModalDismissed = false;
-          modalResult.classList.add('hidden');
-          openSetupView();
-          return;
-        }
-
-        if (data.status === 'playing' || data.status === 'ended') {
-          if (state.status !== 'playing' && state.status !== 'ended') {
-            state.status = 'playing';
-            state.prevMyLines = 0;
-            state.resultModalDismissed = false;
-            showView('game');
+        pool.innerHTML = '';
+        allItems.forEach(function (item) {
+          const isUsed = used.has(item);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'pool-item inline-flex items-center justify-center gap-1 min-w-[34px] h-8 px-2.5 rounded-lg text-xs font-extrabold active:scale-95 transition ' + (
+            isUsed
+              ? 'bg-slate-200/70 text-slate-400 line-through opacity-70'
+              : state.selectedPoolItem === item
+                ? 'pool-item-selected shadow-sm'
+                : 'pool-item-available'
+          );
+          if (state.theme === 'color' && COLOR_MAP[item]) {
+            chip.appendChild(createColorSwatch(item, 'w-3 h-3'));
           }
-          state.status = data.status;
-          renderGame();
+          const chipText = document.createElement('span');
+          chipText.textContent = item;
+          chipText.className = 'pointer-events-none';
+          chip.appendChild(chipText);
+          chip.disabled = isUsed;
+          chip.addEventListener('click', function () {
+            if (isUsed) return;
+            sfx.click();
+            state.swapCellIndex = null;
+            state.selectedPoolItem = state.selectedPoolItem === item ? null : item;
+            renderSetupBoard();
+          });
+          pool.appendChild(chip);
+        });
+
+        document.getElementById('setup-pool-label').textContent = '항목 풀 (' + allItems.length + '개 중 ' + used.size + '개 선택)';
+        document.getElementById('setup-filled-count').textContent = used.size + '/' + total;
+        document.getElementById('btn-setup-ready').disabled = used.size < total;
+      }
+
+      // ==========================================
+      // 9. Game Rendering & Logic
+      // ==========================================
+      function renderGame() {
+        const n = state.size;
+        const calledSet = new Set(state.calledItems.map(String));
+        const lastItem = state.calledItems.length > 0 ? String(state.calledItems[state.calledItems.length - 1]) : null;
+
+        const myRole = state.mode === 'local' ? state.turn : state.playerRole;
+        const myBoard = myRole === 'p1' ? state.p1Board : state.p2Board;
+        const oppBoard = myRole === 'p1' ? state.p2Board : state.p1Board;
+        const myName = myRole === 'p1' ? state.p1Name : state.p2Name;
+        const oppName = myRole === 'p1' ? state.p2Name : state.p1Name;
+
+        const myEval = evaluateBoard(myBoard, calledSet, n);
+        const oppEval = evaluateBoard(oppBoard, calledSet, n);
+
+        if (state.status === 'playing' && myEval.lines > state.prevMyLines) {
+          sfx.line();
         }
-      }, (err) => {
-        handleFirebaseError(err, '실시간 동기화 오류가 발생했습니다.');
-      });
-    }
+        state.prevMyLines = myEval.lines;
 
-    document.getElementById('btn-setup-ready').addEventListener('click', async () => {
-      sfx.playClick();
-      const board = [...state.setupBoard];
-      if (board.includes(null)) return;
-
-      if (state.mode === 'ai') {
-        state.p1Board = board;
-        state.p2Board = generateShuffledBoard(state.size);
-        state.calledNumbers = [];
-        state.turn = 'p1';
-        state.winner = null;
-        state.status = 'playing';
-        state.prevMyLines = 0;
-        state.resultModalDismissed = false;
-        showView('game');
-        renderGame();
-      } else if (state.mode === 'local') {
-        if (state.setupStep === 'p1') {
-          state.p1Board = board;
-          state.setupStep = 'p2';
-          openSetupView();
+        const isMyTurn = state.mode === 'local' || state.turn === state.playerRole;
+        const turnBadge = document.getElementById('game-turn-badge');
+        if (state.status === 'ended') {
+          turnBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-900 shadow-sm w-fit';
+          turnBadge.textContent = '게임 종료';
+        } else if (isMyTurn) {
+          turnBadge.className = 'theme-primary-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm w-fit';
+          turnBadge.textContent = state.mode === 'local' ? myName + ' 차례' : '내 차례';
         } else {
-          state.p2Board = board;
-          state.calledNumbers = [];
-          state.turn = 'p1';
-          state.winner = null;
-          state.status = 'playing';
-          state.prevMyLines = 0;
-          state.resultModalDismissed = false;
-          showView('game');
-          renderGame();
+          turnBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500 text-white shadow-sm w-fit';
+          turnBadge.textContent = oppName + ' 차례';
         }
-      } else if (state.mode === 'online') {
-        const btn = document.getElementById('btn-setup-ready');
-        btn.disabled = true;
-        btn.textContent = '상대방 준비 대기 중...';
-        try {
-          const ref = db.ref(`rooms/${state.roomCode}`);
-          const snap = await ref.once('value');
-          const data = snap.val() || {};
-          const updates = state.playerRole === 'p1'
-            ? { p1Board: board, p1Ready: true }
-            : { p2Board: board, p2Ready: true };
 
-          const bothReady = state.playerRole === 'p1' ? data.p2Ready : data.p1Ready;
-          if (bothReady) {
-            updates.status = 'playing';
-            updates.calledNumbers = [];
-            updates.turn = 'p1';
-            updates.winner = null;
-          }
-          await ref.update(updates);
-        } catch (err) {
-          btn.disabled = false;
-          btn.textContent = '준비 완료';
-          handleFirebaseError(err, '준비 상태 전송에 실패했습니다.');
-        }
-      }
-    });
+        document.getElementById('game-rule-info').textContent = n + '×' + n + ' · 목표 ' + state.targetLines + '줄 · ' + THEME_META[state.theme].short;
+        document.getElementById('score-my-name').textContent = myName;
+        document.getElementById('score-my-lines').textContent = myEval.lines + '줄';
+        document.getElementById('score-opp-name').textContent = oppName;
+        document.getElementById('score-opp-lines').textContent = oppEval.lines + '줄';
+        document.getElementById('my-board-title').textContent = myName + '의 빙고판';
+        document.getElementById('opp-board-title').textContent = oppName + '의 빙고판';
+        document.getElementById('my-turn-hint').textContent = state.status === 'ended' ? '결과 확인 중' : (isMyTurn ? '원하는 칸을 눌러주세요' : '상대방 선택 대기 중...');
 
-    // ==========================================
-    // 8. Gameplay Rendering & Actions
-    // ==========================================
-    function renderGame() {
-      const n = state.size;
-      const calledSet = new Set(state.calledNumbers);
-      const lastNum = state.calledNumbers.length ? state.calledNumbers[state.calledNumbers.length - 1] : null;
-
-      const viewAs = state.mode === 'local' ? state.turn : state.playerRole;
-      const isMyTurn = state.status === 'playing' && (state.mode === 'local' || state.turn === state.playerRole);
-
-      const myBoard = viewAs === 'p1' ? state.p1Board : state.p2Board;
-      const oppBoard = viewAs === 'p1' ? state.p2Board : state.p1Board;
-      const myName = viewAs === 'p1' ? state.p1Name : state.p2Name;
-      const oppName = viewAs === 'p1' ? state.p2Name : state.p1Name;
-
-      const myInfo = getCompletedLinesInfo(myBoard, calledSet, n);
-      const oppInfo = getCompletedLinesInfo(oppBoard, calledSet, n);
-
-      if (state.status === 'playing' && myInfo.lines > state.prevMyLines) {
-        sfx.playBingoLine();
-        showToast(`${myInfo.lines} / ${state.targetLines} 빙고 달성!`, 'success');
-      }
-      state.prevMyLines = myInfo.lines;
-
-      // Turn badge
-      const turnBadge = document.getElementById('turn-badge');
-      if (state.status === 'ended') {
-        turnBadge.textContent = '게임 종료!';
-        turnBadge.className = 'px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm bg-slate-800 text-white';
-      } else if (isMyTurn) {
-        turnBadge.textContent = state.mode === 'local' ? `${myName} 턴! 숫자를 고르세요` : '내 턴! 숫자를 고르세요';
-        turnBadge.className = 'px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm animate-pulse';
-      } else {
-        turnBadge.textContent = `${oppName}의 턴...`;
-        turnBadge.className = 'px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm bg-rose-100 text-rose-700';
-      }
-      document.getElementById('game-rule-info').textContent = `${n}×${n} · 목표 ${state.targetLines}줄`;
-
-      const lastBox = document.getElementById('last-called-box');
-      if (lastNum !== null) {
-        lastBox.classList.remove('hidden');
-        lastBox.classList.add('flex');
-        document.getElementById('last-called-num').textContent = lastNum;
-      } else {
-        lastBox.classList.add('hidden');
-        lastBox.classList.remove('flex');
-      }
-
-      document.getElementById('my-board-name').textContent = myName;
-      document.getElementById('opp-board-name').textContent = oppName;
-      document.getElementById('my-bingo-count').textContent = `${myInfo.lines} / ${state.targetLines} 빙고`;
-      document.getElementById('opp-bingo-count').textContent = `${oppInfo.lines} / ${state.targetLines} 빙고`;
-      document.getElementById('my-progress-bar').style.width = `${Math.min(100, (myInfo.lines / state.targetLines) * 100)}%`;
-      document.getElementById('opp-progress-bar').style.width = `${Math.min(100, (oppInfo.lines / state.targetLines) * 100)}%`;
-
-      // My grid
-      const myGrid = document.getElementById('my-game-grid');
-      myGrid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-      myGrid.innerHTML = '';
-      const myFont = n >= 6 ? 'text-sm sm:text-base' : n === 5 ? 'text-base sm:text-xl' : 'text-xl sm:text-3xl';
-
-      myBoard.forEach((num, idx) => {
-        const isMarked = calledSet.has(num);
-        const isBingoLine = myInfo.winningCells.has(idx);
-        const isLast = num === lastNum;
-
-        const btn = document.createElement('button');
-        let cls = `bingo-cell rounded-xl sm:rounded-2xl font-game ${myFont} flex items-center justify-center border-2 `;
-        if (isBingoLine) cls += 'cell-bingo-line ';
-        else if (isMarked) cls += 'cell-marked ';
-        else if (isMyTurn) cls += 'bg-white border-indigo-200 text-slate-800 hover:border-indigo-500 hover:bg-indigo-50 shadow-sm cursor-pointer ';
-        else cls += 'bg-white/90 border-slate-200 text-slate-500 cursor-not-allowed ';
-        if (isLast) cls += 'cell-last-called ';
-        btn.className = cls;
-        btn.textContent = num;
-        btn.disabled = isMarked || !isMyTurn || state.status !== 'playing';
-        btn.addEventListener('click', () => handleCallNumber(num));
-        myGrid.appendChild(btn);
-      });
-
-      // Opponent grid (masked during play)
-      const oppGrid = document.getElementById('opp-game-grid');
-      oppGrid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-      oppGrid.innerHTML = '';
-      const revealOpp = state.status === 'ended';
-      document.getElementById('opp-mask-hint').textContent = revealOpp
-        ? '🔓 게임 종료! 상대방의 빙고판이 공개되었습니다.'
-        : '🔒 게임 종료 시 상대방의 숫자가 공개됩니다.';
-
-      const oppFont = n >= 6 ? 'text-xs' : 'text-xs sm:text-sm';
-      oppBoard.forEach((num, idx) => {
-        const isMarked = calledSet.has(num);
-        const isBingoLine = oppInfo.winningCells.has(idx);
-        const cell = document.createElement('div');
-        let cls = `bingo-cell rounded-lg sm:rounded-xl font-game ${oppFont} flex items-center justify-center border `;
-        if (isBingoLine) cls += 'cell-bingo-line ';
-        else if (isMarked) cls += 'cell-marked-opp ';
-        else cls += 'bg-slate-100 border-slate-200 text-slate-400 ';
-        cell.className = cls;
-        cell.textContent = revealOpp ? num : (isMarked ? '●' : '?');
-        oppGrid.appendChild(cell);
-      });
-
-      // Call History Strip
-      const hist = document.getElementById('call-history-list');
-      if (state.calledNumbers.length === 0) {
-        hist.innerHTML = '<span class="text-xs font-semibold text-slate-400">아직 호출된 숫자가 없습니다.</span>';
-      } else {
+        const hist = document.getElementById('called-history');
         hist.innerHTML = '';
-        [...state.calledNumbers].reverse().forEach((num, i) => {
-          const pill = document.createElement('span');
-          pill.className = `shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-game text-xs ${
-            i === 0 ? 'bg-amber-400 text-slate-900 shadow-sm' : 'bg-indigo-50 text-indigo-700 border border-indigo-100'
-          }`;
-          pill.textContent = num;
-          hist.appendChild(pill);
-        });
-      }
-
-      if (state.status === 'ended' && !state.resultModalDismissed) {
-        showResultModal(myName, oppName, myInfo.lines, oppInfo.lines, viewAs);
-      }
-    }
-
-    async function handleCallNumber(num) {
-      if (state.status !== 'playing' || state.calledNumbers.includes(num)) return;
-      sfx.playMark();
-
-      const nextCalled = [...state.calledNumbers, num];
-      const calledSet = new Set(nextCalled);
-      const n = state.size;
-      const p1Lines = getCompletedLinesInfo(state.p1Board, calledSet, n).lines;
-      const p2Lines = getCompletedLinesInfo(state.p2Board, calledSet, n).lines;
-      const winner = determineWinner(p1Lines, p2Lines, state.targetLines, nextCalled.length, n * n);
-      const nextTurn = state.turn === 'p1' ? 'p2' : 'p1';
-
-      if (state.mode === 'online') {
-        try {
-          await db.ref(`rooms/${state.roomCode}`).update({
-            calledNumbers: nextCalled,
-            turn: winner ? state.turn : nextTurn,
-            status: winner ? 'ended' : 'playing',
-            winner: winner || null,
+        if (state.calledItems.length === 0) {
+          hist.innerHTML = '<span class="text-xs opacity-50 font-semibold">아직 없음</span>';
+        } else {
+          state.calledItems.slice().reverse().forEach(function (item, idx) {
+            const pill = document.createElement('span');
+            pill.className = 'shrink-0 h-7 px-2.5 min-w-[28px] rounded-full inline-flex items-center justify-center gap-1 font-game text-xs ' + (
+              idx === 0 ? 'bg-amber-400 text-slate-900 shadow-sm' : 'theme-chip'
+            );
+            if (state.theme === 'color' && COLOR_MAP[item]) {
+              pill.appendChild(createColorSwatch(item, 'w-2.5 h-2.5'));
+            }
+            const t = document.createElement('span');
+            t.textContent = item;
+            pill.appendChild(t);
+            hist.appendChild(pill);
           });
-        } catch (err) {
-          handleFirebaseError(err, '숫자 전송에 실패했습니다.');
         }
-      } else {
-        state.calledNumbers = nextCalled;
+
+        const myGrid = document.getElementById('my-game-grid');
+        myGrid.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+        myGrid.innerHTML = '';
+        const myFont = getCellFontClass(state.theme, n, false);
+
+        myBoard.forEach(function (item, idx) {
+          const strItem = String(item);
+          const isMarked = calledSet.has(strItem);
+          const isLine = myEval.winningCells.has(idx);
+          const isLast = strItem === lastItem;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'bingo-cell rounded-xl sm:rounded-2xl font-game ' + myFont + ' flex items-center justify-center text-center border-2 ';
+          if (isLine) cls += 'cell-bingo-line ';
+          else if (isMarked) cls += 'cell-marked ';
+          else cls += 'cell-default shadow-sm ';
+          if (isLast) cls += 'ring-2 ring-amber-400 ring-offset-1 ';
+          btn.className = cls;
+          renderCellContent(btn, strItem, state.theme, false);
+          btn.disabled = isMarked || !isMyTurn || state.status !== 'playing';
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            handlePickItem(strItem);
+          });
+          myGrid.appendChild(btn);
+        });
+
+        const oppGrid = document.getElementById('opp-game-grid');
+        oppGrid.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+        oppGrid.innerHTML = '';
+        const oppFont = getCellFontClass(state.theme, n, true);
+
+        oppBoard.forEach(function (item, idx) {
+          const strItem = String(item);
+          const isMarked = calledSet.has(strItem);
+          const isLine = oppEval.winningCells.has(idx);
+
+          const cell = document.createElement('div');
+          let cls = 'bingo-cell rounded-lg sm:rounded-xl font-game ' + oppFont + ' flex items-center justify-center text-center border ';
+          if (isLine) cls += 'cell-bingo-line ';
+          else if (isMarked) cls += 'cell-marked ';
+          else cls += 'cell-default ';
+          cell.className = cls;
+          renderCellContent(cell, strItem, state.theme, true);
+          oppGrid.appendChild(cell);
+        });
+
+        const oppCover = document.getElementById('opp-cover');
+        const isEnded = state.status === 'ended';
+        oppCover.classList.toggle('hidden', isEnded);
+        oppCover.classList.toggle('pointer-events-none', isEnded);
+        document.getElementById('opp-board-status').textContent = isEnded ? '공개됨' : '게임 종료 시 공개';
+        document.getElementById('btn-rematch').classList.toggle('hidden', !isEnded);
+      }
+
+      function checkWinner(calledList) {
+        const calledSet = new Set(calledList.map(String));
+        const p1Win = evaluateBoard(state.p1Board, calledSet, state.size).lines >= state.targetLines;
+        const p2Win = evaluateBoard(state.p2Board, calledSet, state.size).lines >= state.targetLines;
+        if (p1Win && p2Win) return 'draw';
+        if (p1Win) return 'p1';
+        if (p2Win) return 'p2';
+        return null;
+      }
+
+      function showResultModal() {
+        if (state.resultShown) return;
+        state.resultShown = true;
+        const emojiEl = document.getElementById('result-emoji');
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+
+        if (state.winner === 'draw') {
+          emojiEl.textContent = '🤝';
+          titleEl.textContent = '무승부!';
+          descEl.textContent = '두 플레이어가 동시에 목표 줄을 완성했습니다.';
+          sfx.line();
+        } else if (state.mode === 'local') {
+          emojiEl.textContent = '🎉';
+          titleEl.textContent = (state.winner === 'p1' ? state.p1Name : state.p2Name) + ' 승리!';
+          descEl.textContent = '목표 ' + state.targetLines + '줄을 먼저 완성했습니다!';
+          sfx.win();
+          launchConfetti();
+        } else if (state.winner === state.playerRole) {
+          emojiEl.textContent = '🎉';
+          titleEl.textContent = '승리!';
+          descEl.textContent = '축하합니다! 목표 ' + state.targetLines + '줄을 먼저 완성했습니다.';
+          sfx.win();
+          launchConfetti();
+        } else {
+          emojiEl.textContent = '😢';
+          titleEl.textContent = '아쉬운 패배';
+          descEl.textContent = '상대방이 먼저 목표 ' + state.targetLines + '줄을 완성했습니다.';
+          sfx.lose();
+        }
+        showModal('modal-result');
+      }
+
+      async function handlePickItem(item) {
+        if (state.status !== 'playing' || state.calledItems.indexOf(item) !== -1) return;
+        sfx.mark();
+        const nextCalled = state.calledItems.concat([item]);
+        const winner = checkWinner(nextCalled);
+        const nextTurn = state.turn === 'p1' ? 'p2' : 'p1';
+
+        if (state.mode === 'online') {
+          if (!db || !state.roomCode) return;
+          try {
+            await db.ref('rooms/' + state.roomCode).update({
+              calledItems: nextCalled,
+              turn: winner ? state.turn : nextTurn,
+              status: winner ? 'ended' : 'playing',
+              winner: winner || null
+            });
+          } catch (err) {
+            handleFirebaseError(err, '선택 전송에 실패했습니다.');
+          }
+          return;
+        }
+
+        state.calledItems = nextCalled;
         if (winner) {
           state.winner = winner;
           state.status = 'ended';
-        } else {
-          state.turn = nextTurn;
+          renderGame();
+          showResultModal();
+          return;
         }
+
+        state.turn = nextTurn;
         renderGame();
 
-        if (state.mode === 'ai' && state.status === 'playing' && state.turn === 'p2') {
-          state.aiTimer = setTimeout(doAiMove, 620);
+        if (state.mode === 'ai' && state.turn === 'p2') {
+          scheduleAiTurn();
+        } else if (state.mode === 'local') {
+          const nextName = state.turn === 'p1' ? state.p1Name : state.p2Name;
+          document.getElementById('local-pass-title').textContent = nextName + ' 차례';
+          document.getElementById('local-pass-desc').textContent = '상대방이 보지 않도록 기기를 ' + nextName + '에게 넘겨주세요.';
+          showModal('modal-local-pass');
         }
       }
-    }
 
-    function doAiMove() {
-      if (state.status !== 'playing' || state.turn !== 'p2') return;
-      const n = state.size;
-      const calledSet = new Set(state.calledNumbers);
-      const candidates = state.p2Board.filter(num => !calledSet.has(num));
-      if (!candidates.length) return;
+      function scheduleAiTurn() {
+        if (state.aiTimer) clearTimeout(state.aiTimer);
+        state.aiTimer = setTimeout(function () {
+          if (state.status !== 'playing' || state.turn !== 'p2') return;
+          const calledSet = new Set(state.calledItems.map(String));
+          const lines = getWinningLines(state.size);
+          let bestIdx = -1;
+          let bestScore = -1;
+          for (let i = 0; i < state.p2Board.length; i++) {
+            const item = String(state.p2Board[i]);
+            if (calledSet.has(item)) continue;
+            let score = 0;
+            lines.forEach(function (line) {
+              if (line.indexOf(i) !== -1) {
+                let cnt = 0;
+                line.forEach(function (c) { if (calledSet.has(String(state.p2Board[c]))) cnt++; });
+                score += (cnt + 1) * (cnt + 1);
+              }
+            });
+            if (score > bestScore) { bestScore = score; bestIdx = i; }
+          }
+          if (bestIdx !== -1) handlePickItem(String(state.p2Board[bestIdx]));
+        }, 700);
+      }
 
-      let chosen = candidates[Math.floor(Math.random() * candidates.length)];
-      if (state.aiDiff !== 'easy') {
-        let bestScore = -1;
-        candidates.forEach(num => {
-          const idx = state.p2Board.indexOf(num);
-          const r = Math.floor(idx / n);
-          const c = idx % n;
-          let score = 0;
-          const countLine = (indices) => {
-            let marked = 0;
-            indices.forEach(i => { if (calledSet.has(state.p2Board[i])) marked++; });
-            score += marked === n - 1 ? 100 : marked * 10;
-          };
-          countLine(Array.from({ length: n }, (_, i) => r * n + i));
-          countLine(Array.from({ length: n }, (_, i) => i * n + c));
-          if (r === c) countLine(Array.from({ length: n }, (_, i) => i * n + i));
-          if (r + c === n - 1) countLine(Array.from({ length: n }, (_, i) => i * n + (n - 1 - i)));
-          if (state.aiDiff === 'normal') score += Math.random() * 12;
-          if (score > bestScore) { bestScore = score; chosen = num; }
+      // ==========================================
+      // 10. Firebase Realtime Sync
+      // ==========================================
+      function subscribeRoom(code) {
+        if (!db) return;
+        if (state.roomRef) state.roomRef.off();
+        state.roomRef = db.ref('rooms/' + code);
+        state.roomRef.on('value', function (snap) {
+          if (!snap.exists()) return;
+          const data = snap.val();
+          const incomingTheme = data.theme || 'number';
+          const themeChanged = state.status === 'lobby' && incomingTheme !== state.theme;
+
+          state.theme = incomingTheme;
+          state.size = Number(data.size) || 5;
+          state.targetLines = Number(data.targetLines) || 3;
+          state.p1Name = data.p1Name || '방장';
+          state.p2Name = data.p2Name || '상대방';
+          state.p1Board = normalizeArray(data.p1Board);
+          state.p2Board = normalizeArray(data.p2Board);
+          state.calledItems = normalizeArray(data.calledItems);
+          state.turn = data.turn || 'p1';
+          state.winner = data.winner || null;
+
+          if (themeChanged) {
+            state.setupBoard = pickRandomBoardItems(state.theme, state.size);
+            state.selectedPoolItem = null;
+            state.swapCellIndex = null;
+            updateThemeTabsUI();
+            renderSetupBoard();
+            document.getElementById('btn-setup-ready').disabled = false;
+            document.getElementById('btn-setup-ready').textContent = '준비 완료';
+            showToast('상대방이 테마를 [' + THEME_META[state.theme].label + '](으)로 변경했습니다.', 'info');
+          }
+
+          if (data.status === 'lobby') {
+            const st = document.getElementById('setup-online-status');
+            if (!data.p2Id) st.textContent = '상대방 입장을 기다리는 중... (초대 링크를 공유하세요)';
+            else if (data.p1Ready && !data.p2Ready) st.textContent = state.p2Name + '님 배치 완료 대기 중...';
+            else if (!data.p1Ready && data.p2Ready) st.textContent = state.p1Name + '님 배치 완료 대기 중...';
+            else st.textContent = '양쪽 모두 준비 중...';
+            if (state.status !== 'lobby') {
+              state.resultShown = false;
+              hideModal('modal-result');
+              openSetupView('p1');
+            }
+          } else if (data.status === 'playing') {
+            if (state.status !== 'playing') {
+              state.status = 'playing';
+              state.prevMyLines = 0;
+              state.resultShown = false;
+              showView('game');
+            }
+            renderGame();
+          } else if (data.status === 'ended') {
+            state.status = 'ended';
+            showView('game');
+            renderGame();
+            showResultModal();
+          }
+        }, function (err) {
+          handleFirebaseError(err, '방 동기화 중 오류가 발생했습니다.');
         });
       }
-      handleCallNumber(chosen);
-    }
 
-    function showResultModal(myName, oppName, myLines, oppLines, viewAs) {
-      const emoji = document.getElementById('result-emoji');
-      const title = document.getElementById('result-title');
-      const sub = document.getElementById('result-subtitle');
+      // ==========================================
+      // 11. Event Binding (Delegated & Direct)
+      // ==========================================
+      document.getElementById('btn-logo-home').addEventListener('click', function () {
+        sfx.click();
+        goHome();
+      });
 
-      if (state.winner === 'draw') {
-        emoji.textContent = '🤝';
-        title.textContent = '무승부!';
-        sub.textContent = '동시에 목표 빙고 줄을 완성했습니다!';
-      } else if (state.mode === 'local') {
-        const winName = state.winner === 'p1' ? state.p1Name : state.p2Name;
-        emoji.textContent = '🏆';
-        title.textContent = `${winName} 승리!`;
-        sub.textContent = `${state.targetLines}줄 빙고 대결에서 승리했습니다!`;
-        sfx.playVictory();
-        fireConfetti();
-      } else if (state.winner === viewAs) {
-        emoji.textContent = '🏆';
-        title.textContent = '승리!';
-        sub.textContent = '축하합니다! 멋진 전략이었어요!';
-        sfx.playVictory();
-        fireConfetti();
-      } else {
-        emoji.textContent = '😢';
-        title.textContent = '아쉬운 패배!';
-        sub.textContent = '다시 도전해서 설욕해보세요!';
-      }
+      document.getElementById('btn-sound-toggle').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        syncSoundUI();
+        if (soundEnabled) sfx.click();
+      });
 
-      document.getElementById('res-my-name').textContent = myName;
-      document.getElementById('res-opp-name').textContent = oppName;
-      document.getElementById('res-my-score').textContent = `${myLines}줄`;
-      document.getElementById('res-opp-score').textContent = `${oppLines}줄`;
-      modalResult.classList.remove('hidden');
-    }
+      document.getElementById('btn-open-settings').addEventListener('click', function () {
+        sfx.click();
+        syncSoundUI();
+        showModal('modal-settings');
+      });
 
-    document.getElementById('btn-result-close').addEventListener('click', () => {
-      state.resultModalDismissed = true;
-      modalResult.classList.add('hidden');
-    });
+      document.getElementById('btn-close-settings').addEventListener('click', function () {
+        sfx.click();
+        hideModal('modal-settings');
+      });
 
-    document.getElementById('btn-rematch').addEventListener('click', async () => {
-      sfx.playClick();
-      modalResult.classList.add('hidden');
-      state.resultModalDismissed = false;
+      document.getElementById('btn-close-settings-bottom').addEventListener('click', function () {
+        sfx.click();
+        hideModal('modal-settings');
+      });
 
-      if (state.mode === 'online') {
-        try {
-          await db.ref(`rooms/${state.roomCode}`).update({
-            status: 'lobby',
-            p1Ready: false,
-            p2Ready: false,
-            calledNumbers: [],
-            winner: null,
-            turn: 'p1',
-          });
-        } catch (err) {
-          handleFirebaseError(err, '다시 하기 요청 실패');
+      document.getElementById('modal-settings').addEventListener('click', function (e) {
+        if (e.target === e.currentTarget) {
+          sfx.click();
+          hideModal('modal-settings');
         }
-      } else if (state.mode === 'local') {
-        state.setupStep = 'p1';
-        openSetupView();
-      } else {
-        openSetupView();
-      }
-    });
+      });
 
-    // Auto-fill ?room=CODE from share link
-    window.addEventListener('DOMContentLoaded', () => {
-      updateSizeAndLinesUI();
-      const params = new URLSearchParams(window.location.search);
-      const roomParam = params.get('room');
-      if (roomParam) {
-        const clean = roomParam.trim().toUpperCase().slice(0, 4);
-        document.getElementById('input-room-code').value = clean;
-        showToast(`초대 코드 [${clean}]가 자동 입력되었습니다! 닉네임 확인 후 [입장]을 눌러주세요.`, 'info', 4000);
+      document.getElementById('btn-settings-sound').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        syncSoundUI();
+        if (soundEnabled) sfx.click();
+      });
+
+      document.getElementById('visual-theme-list').addEventListener('click', function (e) {
+        const card = e.target.closest('.theme-option-card');
+        if (!card) return;
+        sfx.click();
+        applyVisualTheme(card.dataset.visualTheme, true);
+      });
+
+      // Home content tabs (Delegation fixes touch reliability)
+      document.getElementById('theme-selector-home').addEventListener('click', function (e) {
+        const btn = e.target.closest('.theme-tab');
+        if (!btn) return;
+        switchContentTheme(btn.dataset.content, false);
+      });
+
+      // Setup content tabs
+      document.getElementById('setup-theme-tabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('.setup-theme-tab');
+        if (!btn) return;
+        switchContentTheme(btn.dataset.content, true);
+      });
+
+      // Size selector
+      document.getElementById('size-selector').addEventListener('click', function (e) {
+        const btn = e.target.closest('.size-btn');
+        if (!btn) return;
+        sfx.click();
+        state.size = Number(btn.dataset.size);
+        updateSizeAndLinesUI();
+      });
+
+      // Target lines selector (Delegation)
+      document.getElementById('lines-selector').addEventListener('click', function (e) {
+        const btn = e.target.closest('.line-btn');
+        if (!btn) return;
+        sfx.click();
+        state.targetLines = Number(btn.dataset.line);
+        updateSizeAndLinesUI();
+      });
+
+      document.getElementById('btn-start-ai').addEventListener('click', function () {
+        sfx.click();
+        state.mode = 'ai';
+        state.playerRole = 'p1';
+        state.p1Name = getNickname();
+        state.p2Name = 'AI';
+        openSetupView('p1');
+      });
+
+      document.getElementById('btn-start-local').addEventListener('click', function () {
+        sfx.click();
+        state.mode = 'local';
+        state.playerRole = 'p1';
+        state.p1Name = '플레이어 1';
+        state.p2Name = '플레이어 2';
+        openSetupView('p1');
+      });
+
+      document.getElementById('btn-auto-fill').addEventListener('click', function () {
+        sfx.click();
+        state.setupBoard = pickRandomBoardItems(state.theme, state.size);
+        state.selectedPoolItem = null;
+        state.swapCellIndex = null;
+        renderSetupBoard();
+      });
+
+      document.getElementById('btn-clear-board').addEventListener('click', function () {
+        sfx.click();
+        state.setupBoard = new Array(state.size * state.size).fill(null);
+        state.selectedPoolItem = null;
+        state.swapCellIndex = null;
+        renderSetupBoard();
+      });
+
+      document.getElementById('btn-setup-back').addEventListener('click', function () {
+        sfx.click();
+        goHome();
+      });
+
+      document.getElementById('btn-leave-room').addEventListener('click', function () {
+        sfx.click();
+        goHome();
+      });
+
+      document.getElementById('btn-copy-link').addEventListener('click', function () {
+        sfx.click();
+        copyText(window.location.origin + window.location.pathname + '?room=' + state.roomCode);
+      });
+
+      document.getElementById('btn-setup-ready').addEventListener('click', async function () {
+        sfx.click();
+        const board = state.setupBoard.slice();
+        if (board.indexOf(null) !== -1) {
+          showToast('모든 칸을 채워주세요!', 'error');
+          return;
+        }
+        if (state.mode === 'ai') {
+          state.p1Board = board;
+          state.p2Board = pickRandomBoardItems(state.theme, state.size);
+          state.calledItems = [];
+          state.turn = 'p1';
+          state.winner = null;
+          state.prevMyLines = 0;
+          state.resultShown = false;
+          state.status = 'playing';
+          showView('game');
+          renderGame();
+          return;
+        }
+        if (state.mode === 'local') {
+          if (state.setupStep === 'p1') {
+            state.p1Board = board;
+            openSetupView('p2');
+          } else {
+            state.p2Board = board;
+            state.calledItems = [];
+            state.turn = 'p1';
+            state.winner = null;
+            state.prevMyLines = 0;
+            state.resultShown = false;
+            state.status = 'playing';
+            showView('game');
+            renderGame();
+          }
+          return;
+        }
+
+        if (!db || !state.roomCode) {
+          showToast('온라인 서버에 연결되지 않았습니다.', 'error');
+          return;
+        }
+        const btn = document.getElementById('btn-setup-ready');
+        btn.disabled = true;
+        btn.textContent = '상대방 대기 중...';
+        try {
+          const ref = db.ref('rooms/' + state.roomCode);
+          await ref.update(state.playerRole === 'p1'
+            ? { p1Board: board, p1Ready: true, p1Name: getNickname() }
+            : { p2Board: board, p2Ready: true, p2Name: getNickname() });
+          const snap = await ref.once('value');
+          const d = snap.val();
+          if (d && d.p1Ready && d.p2Ready && d.p2Id) {
+            await ref.update({ status: 'playing', calledItems: [], turn: 'p1', winner: null });
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = '준비 완료';
+          handleFirebaseError(err, '준비 완료 처리에 실패했습니다.');
+        }
+      });
+
+      document.getElementById('btn-create-room').addEventListener('click', async function () {
+        sfx.click();
+        if (!db) {
+          showToast('Firebase 서버에 연결되지 않았습니다. AI/로컬 모드를 이용해주세요.', 'error');
+          return;
+        }
+        state.nickname = getNickname();
+        const code = generateRoomCode();
+        try {
+          await db.ref('rooms/' + code).set({
+            theme: state.theme,
+            size: state.size,
+            targetLines: state.targetLines,
+            status: 'lobby',
+            turn: 'p1',
+            calledItems: [],
+            winner: null,
+            p1Id: clientId,
+            p1Name: state.nickname,
+            p1Ready: false,
+            p1Board: [],
+            p2Id: '',
+            p2Name: '',
+            p2Ready: false,
+            p2Board: [],
+            createdAt: Date.now()
+          });
+          state.mode = 'online';
+          state.roomCode = code;
+          state.playerRole = 'p1';
+          openSetupView('p1');
+          subscribeRoom(code);
+          showToast('방 [' + code + '] 생성 완료! 초대 링크를 공유하세요.', 'success');
+        } catch (err) {
+          handleFirebaseError(err, '방 생성에 실패했습니다.');
+        }
+      });
+
+      document.getElementById('btn-join-room').addEventListener('click', async function () {
+        sfx.click();
+        if (!db) {
+          showToast('Firebase 서버에 연결되지 않았습니다.', 'error');
+          return;
+        }
+        const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+        if (code.length < 4) {
+          showToast('방 코드를 4자리 이상 입력해주세요.', 'error');
+          return;
+        }
+        state.nickname = getNickname();
+        try {
+          const ref = db.ref('rooms/' + code);
+          const snap = await ref.once('value');
+          if (!snap.exists()) {
+            showToast('존재하지 않는 방 코드입니다.', 'error');
+            return;
+          }
+          const data = snap.val();
+          if (data.p2Id && data.p2Id !== clientId && data.p1Id !== clientId) {
+            showToast('이미 2명이 참여 중인 방입니다.', 'error');
+            return;
+          }
+          state.mode = 'online';
+          state.roomCode = code;
+          state.theme = data.theme || 'number';
+          state.size = Number(data.size) || 5;
+          state.targetLines = Number(data.targetLines) || 3;
+          state.playerRole = data.p1Id === clientId ? 'p1' : 'p2';
+          if (state.playerRole === 'p2') {
+            await ref.update({ p2Id: clientId, p2Name: state.nickname });
+          }
+          updateSizeAndLinesUI();
+          openSetupView('p1');
+          subscribeRoom(code);
+          showToast('방 [' + code + ']에 입장했습니다!', 'success');
+        } catch (err) {
+          handleFirebaseError(err, '방 입장에 실패했습니다.');
+        }
+      });
+
+      document.getElementById('btn-local-pass-ok').addEventListener('click', function () {
+        sfx.click();
+        hideModal('modal-local-pass');
+      });
+
+      document.getElementById('btn-game-home').addEventListener('click', function () {
+        sfx.click();
+        goHome();
+      });
+
+      document.getElementById('btn-result-close').addEventListener('click', function () {
+        sfx.click();
+        hideModal('modal-result');
+      });
+
+      async function handleRematch() {
+        sfx.click();
+        hideModal('modal-result');
+        state.resultShown = false;
+        if (state.mode === 'online' && db && state.roomCode) {
+          try {
+            await db.ref('rooms/' + state.roomCode).update({
+              status: 'lobby',
+              calledItems: [],
+              turn: 'p1',
+              winner: null,
+              p1Ready: false,
+              p2Ready: false
+            });
+          } catch (err) {
+            handleFirebaseError(err, '재경기 요청에 실패했습니다.');
+          }
+          return;
+        }
+        openSetupView('p1');
       }
+
+      document.getElementById('btn-rematch').addEventListener('click', handleRematch);
+      document.getElementById('btn-result-rematch').addEventListener('click', handleRematch);
+
+      // ==========================================
+      // 12. Boot
+      // ==========================================
+      try {
+        applyVisualTheme(localStorage.getItem(VISUAL_THEME_STORAGE_KEY) || 'default', false);
+      } catch (e) {
+        applyVisualTheme('default', false);
+      }
+      syncSoundUI();
+      updateSizeAndLinesUI();
+      showView('home');
+
+      try {
+        const roomParam = new URLSearchParams(window.location.search).get('room');
+        if (roomParam) {
+          document.getElementById('input-room-code').value = roomParam.trim().toUpperCase();
+          showToast('초대받은 방 코드가 자동 입력되었습니다. 입장 버튼을 눌러주세요!', 'info');
+        }
+      } catch (e) {}
     });
   </script>
 </body>
