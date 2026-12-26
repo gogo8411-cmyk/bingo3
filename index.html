@@ -26,9 +26,11 @@
        ========================================== */
     :root,
     body[data-theme="default"] {
-      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 48%, #fdf2f8 100%);
-      --panel-bg: rgba(255, 255, 255, 0.92);
-      --panel-border: #e0e7ff;
+      --bg-grad: radial-gradient(circle at 20% 18%, rgba(224, 242, 254, 0.95) 0%, transparent 48%),
+                 radial-gradient(circle at 82% 22%, rgba(209, 250, 229, 0.85) 0%, transparent 45%),
+                 linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 52%, #e0e7ff 100%);
+      --panel-bg: rgba(255, 255, 255, 0.84);
+      --panel-border: rgba(199, 210, 254, 0.9);
       --panel-shadow: 0 12px 32px rgba(79, 70, 229, 0.09);
       --text-main: #1e293b;
       --text-sub: #4f46e5;
@@ -61,9 +63,10 @@
     }
 
     body[data-theme="pink"] {
-      --bg-grad: linear-gradient(135deg, #fff1f2 0%, #fce7f3 48%, #fbcfe8 100%);
-      --panel-bg: rgba(255, 248, 251, 0.94);
-      --panel-border: #f9a8d4;
+      --bg-grad: radial-gradient(circle at 50% 14%, rgba(254, 215, 170, 0.65) 0%, transparent 45%),
+                 linear-gradient(180deg, #fbcfe8 0%, #fecdd3 38%, #fde68a 72%, #f5d0fe 100%);
+      --panel-bg: rgba(255, 248, 251, 0.84);
+      --panel-border: rgba(249, 168, 212, 0.9);
       --panel-shadow: 0 12px 32px rgba(236, 72, 153, 0.16);
       --text-main: #500724;
       --text-sub: #db2777;
@@ -96,8 +99,10 @@
     }
 
     body[data-theme="christmas"] {
-      --bg-grad: linear-gradient(160deg, #064e3b 0%, #0f3d2e 48%, #450a0a 100%);
-      --panel-bg: rgba(255, 251, 242, 0.95);
+      --bg-grad: radial-gradient(ellipse at 50% 12%, rgba(16, 185, 129, 0.28) 0%, transparent 55%),
+                 radial-gradient(ellipse at 78% 24%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
+                 linear-gradient(180deg, #0b1936 0%, #0f2c3f 48%, #0c3b2e 82%, #134e4a 100%);
+      --panel-bg: rgba(255, 251, 242, 0.88);
       --panel-border: #d97706;
       --panel-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
       --text-main: #1c1917;
@@ -131,9 +136,10 @@
     }
 
     body[data-theme="beach"] {
-      --bg-grad: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 40%, #99f6e4 75%, #fde68a 100%);
-      --panel-bg: rgba(255, 253, 248, 0.93);
-      --panel-border: #2dd4bf;
+      --bg-grad: radial-gradient(circle at 80% 14%, rgba(254, 249, 195, 0.95) 0%, rgba(253, 224, 71, 0.35) 18%, transparent 44%),
+                 linear-gradient(180deg, #38bdf8 0%, #7dd3fc 34%, #bae6fd 56%, #e0f2fe 68%, #99f6e4 100%);
+      --panel-bg: rgba(255, 253, 248, 0.82);
+      --panel-border: rgba(45, 212, 191, 0.88);
       --panel-shadow: 0 12px 32px rgba(14, 165, 233, 0.18);
       --text-main: #0c4a6e;
       --text-sub: #0284c7;
@@ -166,10 +172,11 @@
     }
 
     body[data-theme="rainbow"] {
-      --bg-grad: linear-gradient(135deg, #fee2e2 0%, #ffedd5 20%, #fef9c3 40%, #dcfce7 60%, #dbeafe 80%, #f3e8ff 100%);
-      --panel-bg: rgba(255, 255, 255, 0.94);
-      --panel-border: #c4b5fd;
-      --panel-shadow: 0 12px 34px rgba(124, 58, 237, 0.16);
+      --bg-grad: radial-gradient(circle at 50% 8%, rgba(254, 249, 195, 0.9) 0%, transparent 45%),
+                 linear-gradient(180deg, #93c5fd 0%, #dbeafe 48%, #f0f9ff 85%, #fef9c3 100%);
+      --panel-bg: rgba(255, 255, 255, 0.84);
+      --panel-border: rgba(196, 181, 253, 0.92);
+      --panel-shadow: 0 12px 34px rgba(124, 58, 237, 0.15);
       --text-main: #1e293b;
       --text-sub: #7c3aed;
       --text-muted: #6d28d9;
@@ -364,6 +371,14 @@
       pointer-events: none !important;
       z-index: 0;
     }
+    #theme-decor-layer svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none !important;
+    }
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -372,27 +387,27 @@
       pointer-events: none !important;
       z-index: 50;
     }
-    .decor-particle {
+    .snow-dot {
       position: absolute;
-      user-select: none;
+      top: -12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
       pointer-events: none !important;
-      opacity: 0.65;
+      animation: softSnowFall linear infinite;
     }
-    @keyframes snowFall {
-      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.85; }
-      100% { transform: translateY(110vh) translateX(28px) rotate(360deg); opacity: 0; }
+    .bokeh-orb {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none !important;
+      filter: blur(2px);
     }
-    @keyframes floatUp {
-      0% { transform: translateY(105vh) scale(0.85); opacity: 0; }
-      20% { opacity: 0.7; }
-      80% { opacity: 0.7; }
-      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
-    }
-    @keyframes gentleBob {
-      0%, 100% { transform: translateY(0px) rotate(-4deg); }
-      50% { transform: translateY(-12px) rotate(4deg); }
+    @keyframes softSnowFall {
+      0% { transform: translateY(-10vh) translateX(0px); opacity: 0; }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.9; }
+      100% { transform: translateY(112vh) translateX(26px); opacity: 0; }
     }
   </style>
 </head>
@@ -1034,46 +1049,177 @@
         if (!layer) return;
         layer.innerHTML = '';
 
-        let items = [];
-        let animName = 'gentleBob';
-        let count = 0;
-
-        if (themeKey === 'pink') {
-          items = ['💕', '✨', '🌸', '🩷'];
-          animName = 'floatUp';
-          count = 14;
-        } else if (themeKey === 'christmas') {
-          items = ['❄️', '❅', '✨', '🎄'];
-          animName = 'snowFall';
-          count = 18;
-        } else if (themeKey === 'beach') {
-          items = ['🌊', '☀️', '🌴', '🐚'];
-          animName = 'gentleBob';
-          count = 10;
-        } else if (themeKey === 'rainbow') {
-          items = ['🌈', '✨', '⭐', '💫'];
-          animName = 'gentleBob';
-          count = 12;
+        if (themeKey === 'default') {
+          layer.innerHTML =
+            '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+            '<defs>' +
+            '<linearGradient id="defWave1" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.72"/>' +
+            '<stop offset="100%" stop-color="#a7f3d0" stop-opacity="0.72"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="defWave2" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.68"/>' +
+            '<stop offset="100%" stop-color="#99f6e4" stop-opacity="0.68"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<circle cx="260" cy="180" r="190" fill="rgba(255,255,255,0.45)"/>' +
+            '<circle cx="1180" cy="210" r="240" fill="rgba(167,243,208,0.28)"/>' +
+            '<path d="M0,690 C260,620 520,760 820,680 C1100,605 1290,710 1440,650 L1440,900 L0,900 Z" fill="url(#defWave1)"/>' +
+            '<path d="M0,745 C320,680 620,820 940,745 C1180,690 1330,770 1440,725 L1440,900 L0,900 Z" fill="url(#defWave2)"/>' +
+            '<path d="M0,810 C360,760 720,875 1080,805 C1260,770 1360,820 1440,795 L1440,900 L0,900 Z" fill="rgba(255,255,255,0.62)"/>' +
+            '</svg>';
+          return;
         }
 
-        for (let i = 0; i < count; i++) {
-          const el = document.createElement('span');
-          el.className = 'decor-particle';
-          el.textContent = items[i % items.length];
-          el.style.left = Math.round(Math.random() * 94) + '%';
-          el.style.fontSize = (16 + Math.round(Math.random() * 14)) + 'px';
-          if (animName === 'snowFall' || animName === 'floatUp') {
-            el.style.top = '0';
+        if (themeKey === 'pink') {
+          layer.innerHTML =
+            '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+            '<defs>' +
+            '<linearGradient id="pinkCloud1" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#fff1f2" stop-opacity="0.92"/>' +
+            '<stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.92"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="pinkCloud2" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#ffe4e6" stop-opacity="0.95"/>' +
+            '<stop offset="100%" stop-color="#f9a8d4" stop-opacity="0.88"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<circle cx="720" cy="190" r="145" fill="rgba(255,247,237,0.55)"/>' +
+            '<circle cx="300" cy="240" r="65" fill="rgba(255,255,255,0.34)"/>' +
+            '<circle cx="1140" cy="170" r="88" fill="rgba(255,255,255,0.3)"/>' +
+            '<path d="M-40,760 Q60,640 200,695 Q320,575 490,665 Q640,565 810,660 Q980,555 1150,665 Q1310,600 1480,715 L1480,920 L-40,920 Z" fill="url(#pinkCloud1)"/>' +
+            '<path d="M-40,810 Q120,690 280,750 Q450,655 620,745 Q800,640 990,745 Q1180,670 1340,760 Q1410,730 1480,775 L1480,920 L-40,920 Z" fill="url(#pinkCloud2)"/>' +
+            '<path d="M-40,855 Q200,775 420,835 Q680,745 940,830 Q1200,755 1480,835 L1480,920 L-40,920 Z" fill="rgba(255,241,242,0.92)"/>' +
+            '</svg>';
+          for (let i = 0; i < 8; i++) {
+            const orb = document.createElement('div');
+            orb.className = 'bokeh-orb';
+            const size = 48 + Math.round(Math.random() * 80);
+            orb.style.width = size + 'px';
+            orb.style.height = size + 'px';
+            orb.style.left = Math.round(Math.random() * 92) + '%';
+            orb.style.top = Math.round(8 + Math.random() * 52) + '%';
+            layer.appendChild(orb);
+          }
+          return;
+        }
+
+        if (themeKey === 'christmas') {
+          layer.innerHTML =
+            '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+            '<defs>' +
+            '<linearGradient id="auroraGlow" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0%" stop-color="#34d399" stop-opacity="0"/>' +
+            '<stop offset="35%" stop-color="#34d399" stop-opacity="0.22"/>' +
+            '<stop offset="65%" stop-color="#38bdf8" stop-opacity="0.2"/>' +
+            '<stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="snowHill1" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#f8fafc"/>' +
+            '<stop offset="100%" stop-color="#cbd5e1"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<path d="M0,180 Q360,60 720,175 T1440,145 L1440,300 Q1080,210 720,285 T0,260 Z" fill="url(#auroraGlow)"/>' +
+            '<circle cx="150" cy="110" r="2.2" fill="#fef9c3" opacity="0.9"/>' +
+            '<circle cx="310" cy="70" r="1.8" fill="#ffffff" opacity="0.8"/>' +
+            '<circle cx="480" cy="135" r="2.5" fill="#fef9c3" opacity="0.95"/>' +
+            '<circle cx="640" cy="85" r="1.6" fill="#ffffff" opacity="0.75"/>' +
+            '<circle cx="830" cy="120" r="2.2" fill="#fef9c3" opacity="0.9"/>' +
+            '<circle cx="1020" cy="75" r="1.9" fill="#ffffff" opacity="0.85"/>' +
+            '<circle cx="1210" cy="140" r="2.6" fill="#fef9c3" opacity="0.9"/>' +
+            '<circle cx="1340" cy="90" r="1.7" fill="#ffffff" opacity="0.8"/>' +
+            '<circle cx="1240" cy="165" r="52" fill="#fef3c7" opacity="0.92"/>' +
+            '<circle cx="1262" cy="153" r="46" fill="#0f2842"/>' +
+            '<path d="M0,760 Q320,660 680,745 Q1060,825 1440,705 L1440,900 L0,900 Z" fill="#1e3a34"/>' +
+            '<path d="M0,800 Q400,720 790,810 Q1140,875 1440,765 L1440,900 L0,900 Z" fill="url(#snowHill1)"/>' +
+            '<g fill="#064e3b">' +
+            '<polygon points="110,775 72,835 148,835"/><polygon points="110,740 78,795 142,795"/><polygon points="110,710 86,755 134,755"/>' +
+            '<polygon points="210,760 165,830 255,830"/><polygon points="210,720 172,785 248,785"/><polygon points="210,685 182,740 238,740"/>' +
+            '<polygon points="1240,755 1192,832 1288,832"/><polygon points="1240,712 1200,782 1280,782"/><polygon points="1240,675 1210,732 1270,732"/>' +
+            '<polygon points="1340,772 1300,835 1380,835"/><polygon points="1340,738 1306,795 1374,795"/><polygon points="1340,708 1314,755 1366,755"/>' +
+            '</g>' +
+            '<g fill="#fde047">' +
+            '<circle cx="110" cy="708" r="4"/><circle cx="210" cy="683" r="4.5"/><circle cx="1240" cy="673" r="4.5"/><circle cx="1340" cy="706" r="4"/>' +
+            '<circle cx="198" cy="758" r="3"/><circle cx="224" cy="792" r="3"/><circle cx="1226" cy="752" r="3"/><circle cx="1256" cy="788" r="3"/>' +
+            '</g>' +
+            '</svg>';
+          for (let i = 0; i < 28; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'snow-dot';
+            const size = 3 + Math.random() * 5;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            dot.style.left = (Math.random() * 98).toFixed(1) + '%';
             const dur = 7 + Math.random() * 8;
             const delay = -Math.random() * dur;
-            el.style.animation = animName + ' ' + dur.toFixed(1) + 's linear ' + delay.toFixed(1) + 's infinite';
-          } else {
-            el.style.top = Math.round(5 + Math.random() * 85) + '%';
-            const dur = 3.5 + Math.random() * 3.5;
-            const delay = -Math.random() * dur;
-            el.style.animation = animName + ' ' + dur.toFixed(1) + 's ease-in-out ' + delay.toFixed(1) + 's infinite';
+            dot.style.animationDuration = dur.toFixed(1) + 's';
+            dot.style.animationDelay = delay.toFixed(1) + 's';
+            layer.appendChild(dot);
           }
-          layer.appendChild(el);
+          return;
+        }
+
+        if (themeKey === 'beach') {
+          layer.innerHTML =
+            '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+            '<defs>' +
+            '<linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#0284c7"/>' +
+            '<stop offset="55%" stop-color="#06b6d4"/>' +
+            '<stop offset="100%" stop-color="#2dd4bf"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#fde68a"/>' +
+            '<stop offset="100%" stop-color="#f59e0b" stop-opacity="0.72"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<circle cx="1150" cy="145" r="72" fill="#fef08a"/>' +
+            '<circle cx="1150" cy="145" r="110" fill="rgba(254,240,138,0.32)"/>' +
+            '<g fill="rgba(255,255,255,0.88)">' +
+            '<path d="M160,170 Q190,130 245,142 Q285,115 335,145 Q380,145 385,178 Q385,196 355,196 L180,196 Q145,196 160,170 Z"/>' +
+            '<path d="M620,125 Q645,95 690,104 Q720,82 758,106 Q792,108 796,132 Q796,145 772,145 L638,145 Q608,145 620,125 Z"/>' +
+            '</g>' +
+            '<rect x="0" y="545" width="1440" height="230" fill="url(#oceanGrad)"/>' +
+            '<path d="M0,595 Q240,575 480,598 T960,595 T1440,592 L1440,625 L0,625 Z" fill="rgba(255,255,255,0.22)"/>' +
+            '<path d="M0,655 Q260,625 520,660 T1040,652 T1440,645 L1440,685 L0,685 Z" fill="rgba(255,255,255,0.3)"/>' +
+            '<path d="M0,715 Q280,680 560,725 T1120,715 T1440,708 L1440,775 L0,775 Z" fill="rgba(255,255,255,0.78)"/>' +
+            '<path d="M0,742 Q320,705 640,750 T1240,735 T1440,728 L1440,900 L0,900 Z" fill="url(#sandGrad)"/>' +
+            '<g fill="#0f766e" opacity="0.88">' +
+            '<path d="M-20,900 Q20,790 65,705 Q10,725 -45,765 Z"/>' +
+            '<path d="M65,705 Q125,675 190,710 Q130,720 65,705 Z"/>' +
+            '<path d="M65,705 Q110,635 165,645 Q115,675 65,705 Z"/>' +
+            '<path d="M65,705 Q45,625 -5,640 Q28,678 65,705 Z"/>' +
+            '<path d="M1460,900 Q1420,795 1375,710 Q1430,730 1485,770 Z"/>' +
+            '<path d="M1375,710 Q1315,680 1250,715 Q1310,725 1375,710 Z"/>' +
+            '<path d="M1375,710 Q1330,640 1275,650 Q1325,680 1375,710 Z"/>' +
+            '<path d="M1375,710 Q1395,630 1445,645 Q1412,683 1375,710 Z"/>' +
+            '</g>' +
+            '</svg>';
+          return;
+        }
+
+        if (themeKey === 'rainbow') {
+          layer.innerHTML =
+            '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+            '<defs>' +
+            '<radialGradient id="sunBurst" cx="50%" cy="15%" r="65%">' +
+            '<stop offset="0%" stop-color="#fef9c3" stop-opacity="0.78"/>' +
+            '<stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '</defs>' +
+            '<rect x="0" y="0" width="1440" height="900" fill="url(#sunBurst)"/>' +
+            '<g fill="none" stroke-linecap="round" opacity="0.78">' +
+            '<path d="M -80 860 A 800 660 0 0 1 1520 860" stroke="#f87171" stroke-width="58"/>' +
+            '<path d="M -22 860 A 742 606 0 0 1 1462 860" stroke="#fb923c" stroke-width="58"/>' +
+            '<path d="M 36 860 A 684 552 0 0 1 1404 860" stroke="#facc15" stroke-width="58"/>' +
+            '<path d="M 94 860 A 626 498 0 0 1 1346 860" stroke="#4ade80" stroke-width="58"/>' +
+            '<path d="M 152 860 A 568 444 0 0 1 1288 860" stroke="#38bdf8" stroke-width="58"/>' +
+            '<path d="M 210 860 A 510 390 0 0 1 1230 860" stroke="#6366f1" stroke-width="58"/>' +
+            '<path d="M 268 860 A 452 336 0 0 1 1172 860" stroke="#c084fc" stroke-width="58"/>' +
+            '</g>' +
+            '<path d="M-40,805 Q100,665 265,745 Q405,645 565,765 Q680,730 780,795 Q920,665 1100,745 Q1280,640 1480,765 L1480,920 L-40,920 Z" fill="rgba(255,255,255,0.94)"/>' +
+            '<path d="M-40,848 Q160,745 360,825 Q620,765 880,825 Q1160,740 1480,835 L1480,920 L-40,920 Z" fill="rgba(255,255,255,0.98)"/>' +
+            '</svg>';
         }
       }
 
@@ -1129,7 +1275,7 @@
       const COLOR_LIST = Object.keys(COLOR_MAP);
       const LIGHT_COLORS = new Set(['흰색', '크림', '아이보리', '레몬', '베이지', '은색', '벚꽃', '연보라']);
 
-      const NUMBER_POOL_MAX = { 3: 25, 4: 35, 5: 50, 6: 60 };
+      const POOL_COUNT_BY_SIZE = { 3: 18, 4: 25, 5: 35, 6: 45 };
       const THEME_META = {
         number: { label: '숫자', short: '숫자' },
         animal: { label: '동물이름', short: '동물' },
@@ -1199,12 +1345,12 @@
       }
 
       function getThemeItems(theme, n) {
-        if (theme === 'animal') return ANIMAL_LIST.slice();
-        if (theme === 'hangul') return HANGUL_LIST.slice();
-        if (theme === 'color') return COLOR_LIST.slice();
-        const maxNum = NUMBER_POOL_MAX[n] || Math.max(n * n * 2, 50);
+        const poolCount = POOL_COUNT_BY_SIZE[n] || Math.max(n * n + 9, 18);
+        if (theme === 'animal') return ANIMAL_LIST.slice(0, poolCount);
+        if (theme === 'hangul') return HANGUL_LIST.slice(0, poolCount);
+        if (theme === 'color') return COLOR_LIST.slice(0, poolCount);
         const nums = [];
-        for (let i = 1; i <= maxNum; i++) nums.push(String(i));
+        for (let i = 1; i <= poolCount; i++) nums.push(String(i));
         return nums;
       }
 
@@ -2106,33 +2252,4 @@
           }
           return;
         }
-        openSetupView('p1');
-      }
-
-      document.getElementById('btn-rematch').addEventListener('click', handleRematch);
-      document.getElementById('btn-result-rematch').addEventListener('click', handleRematch);
-
-      // ==========================================
-      // 12. Boot
-      // ==========================================
-      try {
-        applyVisualTheme(localStorage.getItem(VISUAL_THEME_STORAGE_KEY) || 'default', false);
-      } catch (e) {
-        applyVisualTheme('default', false);
-      }
-      syncSoundUI();
-      updateSizeAndLinesUI();
-      showView('home');
-
-      try {
-        const roomParam = new URLSearchParams(window.location.search).get('room');
-        if (roomParam) {
-          document.getElementById('input-room-code').value = roomParam.trim().toUpperCase();
-          showToast('초대받은 방 코드가 자동 입력되었습니다. 입장 버튼을 눌러주세요!', 'info');
-        }
-      } catch (e) {}
-    });
-  </script>
-</body>
-</html>
-```
+        openS
